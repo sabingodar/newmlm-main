@@ -13,7 +13,7 @@ const text=(value,max=500)=>{const result=String(value??'').trim();if(result.len
 export function createMembers(db) {
   async function user(client,id,lock=false){const r=(await client.query("SELECT * FROM records WHERE kind='users' AND id=$1"+(lock?' FOR UPDATE':''),[numberId(id)])).rows[0];if(!r)fail('Member not found',404);return r;}
   async function audit(client,id,action,details={}){await client.query("INSERT INTO audit(action,kind,record_id,details) VALUES($1,'users',$2,$3)",[action,id,details]);}
-  async function lookup(q=''){return (await db.query("SELECT id,data->>'name' AS name,COALESCE(NULLIF(data->>'username',''),data->>'legacyUsername') AS username FROM records WHERE kind='users' AND data->>'deletedAt' IS NULL AND (data->>'name' ILIKE $1 OR COALESCE(NULLIF(data->>'username',''),data->>'legacyUsername') ILIKE $1) ORDER BY id LIMIT 30",['%'+text(q,100).replace(/[\\%_]/g,'\\$&')+'%'])).rows;}
+  async function lookup(q=''){return (await db.query("SELECT id,data->>'memberId' AS \"memberId\",data->>'phone' AS phone,data->>'name' AS name,COALESCE(NULLIF(data->>'username',''),data->>'legacyUsername') AS username FROM records WHERE kind='users' AND data->>'deletedAt' IS NULL AND (data->>'name' ILIKE $1 OR COALESCE(NULLIF(data->>'username',''),data->>'legacyUsername') ILIKE $1) ORDER BY id LIMIT 30",['%'+text(q,100).replace(/[\\%_]/g,'\\$&')+'%'])).rows;}
   async function related(id,kind,page=1){
     if(!['orders','deposits','withdrawals'].includes(kind))fail('Unknown member history',404);
     const u=await user(db,id),name=usernameOf(u.data);page=Number(page);if(!Number.isInteger(page)||page<1)fail('Invalid page');
@@ -36,11 +36,30 @@ export function createMembers(db) {
     const ledger=(await db.query('SELECT * FROM member_ledger WHERE user_id=$1 ORDER BY id DESC LIMIT 20',[u.id])).rows;
     const activity=(await db.query("SELECT id,action,details,created_at AS created FROM audit WHERE kind='users' AND record_id=$1 ORDER BY id DESC LIMIT 30",[u.id])).rows;
     const rank=p.affiliate_rank_id?(await db.query("SELECT id,data FROM records WHERE kind='affiliates' AND id=$1",[p.affiliate_rank_id])).rows[0]:null;
-    const relation=async rid=>rid?(await db.query("SELECT id,data->>'name' AS name,COALESCE(NULLIF(data->>'username',''),data->>'legacyUsername') AS username FROM records WHERE kind='users' AND id=$1",[rid])).rows[0]:null;
-    return {menuPermissions:memberMenus,user:{...record(u),username:usernameOf(u.data)},profile:p,account,rank:rank?{id:Number(rank.id),...rank.data}:null,referrer:await relation(p.referrer_id),parent:await relation(p.parent_id),totals:{...totals,orders:orders.total,referrals,transactions:Number((await db.query('SELECT count(*) FROM member_ledger WHERE user_id=$1',[u.id])).rows[0].count)},orders,deposits,withdrawals,ledger,activity,
+    const relation=async rid=>rid?(await db.query("SELECT id,data->>'memberId' AS \"memberId\",data->>'phone' AS phone,data->>'name' AS name,COALESCE(NULLIF(data->>'username',''),data->>'legacyUsername') AS username FROM records WHERE kind='users' AND id=$1",[rid])).rows[0]:null;
+    const chain=async direction=>{
+      const up=direction==='up';
+      return (await db.query(`WITH RECURSIVE network AS (
+        SELECT p.user_id,p.parent_id,p.position,1 AS level,ARRAY[$1::bigint,p.user_id] AS path
+        FROM member_profiles p WHERE ${up?'p.user_id=$2':'p.parent_id=$1'} AND p.user_id<>$1
+        UNION ALL
+        SELECT p.user_id,p.parent_id,p.position,n.level+1,n.path||p.user_id
+        FROM member_profiles p JOIN network n ON ${up?'p.user_id=n.parent_id':'p.parent_id=n.user_id'}
+        WHERE NOT p.user_id=ANY(n.path)
+      ) SELECT r.id,r.data->>'memberId' AS "memberId",r.data->>'phone' AS phone,
+        r.data->>'name' AS name,COALESCE(NULLIF(r.data->>'username',''),r.data->>'legacyUsername') AS username,
+        r.data->>'status' AS status,n.level,n.position
+      FROM network n JOIN records r ON r.id=n.user_id ORDER BY n.level,r.id LIMIT 100`,up?[u.id,p.parent_id]:[u.id])).rows;
+    };
+    const [upline,downline]=await Promise.all([chain('up'),chain('down')]);
+    const importedReferrals=await Promise.all((u.data.recordedMetrics?.referralMembers||[]).map(async row=>{
+      const match=row.username?(await db.query(`SELECT data->>'memberId' AS "memberId",data->>'phone' AS phone FROM records WHERE kind='users' AND (lower(data->>'username')=lower($1) OR lower(data->>'legacyUsername')=lower($1)) LIMIT 2`,[row.username])).rows:[];
+      return {...row,memberId:match.length===1?match[0].memberId:row.memberId,phone:match.length===1?match[0].phone:row.phone};
+    }));
+    return {upline,downline,importedReferrals,menuPermissions:memberMenus,user:{...record(u),username:usernameOf(u.data)},profile:p,account,rank:rank?{id:Number(rank.id),...rank.data}:null,referrer:await relation(p.referrer_id),parent:await relation(p.parent_id),totals:{...totals,orders:orders.total,referrals,transactions:Number((await db.query('SELECT count(*) FROM member_ledger WHERE user_id=$1',[u.id])).rows[0].count)},orders,deposits,withdrawals,ledger,activity,
       hasPassword:!!(await db.query('SELECT user_id FROM member_credentials WHERE user_id=$1',[u.id])).rowCount,
       logins:(await db.query('SELECT id,ip,user_agent,success,created_at FROM member_login_history WHERE user_id=$1 ORDER BY id DESC LIMIT 30',[u.id])).rows,
-      localReferrals:(await db.query("SELECT r.id,r.data->>'name' AS name,COALESCE(NULLIF(r.data->>'username',''),r.data->>'legacyUsername') AS username,r.data->>'status' AS status,COALESCE(NULLIF(r.data->>'legacyJoinedAt',''),r.created_at::text) AS joined FROM member_profiles p JOIN records r ON r.id=p.user_id WHERE p.referrer_id=$1 ORDER BY r.id DESC LIMIT 100",[u.id])).rows,
+      localReferrals:(await db.query("SELECT r.id,r.data->>'memberId' AS \"memberId\",r.data->>'phone' AS phone,r.data->>'name' AS name,COALESCE(NULLIF(r.data->>'username',''),r.data->>'legacyUsername') AS username,r.data->>'status' AS status,COALESCE(NULLIF(r.data->>'legacyJoinedAt',''),r.created_at::text) AS joined FROM member_profiles p JOIN records r ON r.id=p.user_id WHERE p.referrer_id=$1 ORDER BY r.id DESC LIMIT 100",[u.id])).rows,
       notifications:(await db.query('SELECT id,title,message,created_at FROM member_notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 30',[u.id])).rows};
   }
   async function relatedAll(u,kind){return (await db.query(`SELECT data FROM records WHERE kind=$1 AND (data->>'userId'=$2 OR (NOT data ? 'userId' AND $3<>'' AND $3=ANY(regexp_split_to_array(replace(COALESCE(data->>'customer',data->>'member',''),'@',''),E'\\n'))))`,[kind,String(u.id),usernameOf(u.data)])).rows;}
@@ -51,6 +70,7 @@ export function createMembers(db) {
       if(!firstName||!lastName||!email||!username)fail('First name, last name, email and username are required');
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Invalid email');if(!/^[a-zA-Z0-9_.-]{3,60}$/.test(username))fail('Username must contain 3–60 letters, digits, dots, underscores or hyphens');
       if(usernameOf(u.data)&&username!==usernameOf(u.data))fail('Existing member usernames cannot be changed because history is linked to them');
+      if(!usernameOf(u.data)&&/^DLS\d+$/i.test(username))fail('DLS followed by numbers is reserved for member IDs');
       const country=text(input.country,2).toUpperCase();if(country&&!/^[A-Z]{2}$/.test(country))fail('Use a two-letter country code');
       for(const key of ['emailVerified','mobileVerified'])if(input[key]!==null&&typeof input[key]!=='boolean')fail('Invalid verification status');
       if(!['Unknown','Pending','Verified','Rejected'].includes(input.kycStatus))fail('Invalid KYC status');
@@ -96,7 +116,7 @@ export function createMembers(db) {
     });
   }
   async function bump(client,id){await client.query('UPDATE records SET version=version+1,updated_at=now() WHERE id=$1',[id]);}
-  async function network(id){await user(db,id);return (await db.query(`WITH RECURSIVE tree AS (SELECT user_id,parent_id,position,0 AS depth,ARRAY[user_id] AS path FROM member_profiles WHERE user_id=$1 UNION ALL SELECT p.user_id,p.parent_id,p.position,t.depth+1,t.path||p.user_id FROM member_profiles p JOIN tree t ON p.parent_id=t.user_id WHERE t.depth<3 AND NOT p.user_id=ANY(t.path)) SELECT r.id,r.data->>'name' AS name,COALESCE(NULLIF(r.data->>'username',''),r.data->>'legacyUsername') AS username,t.parent_id,t.position,t.depth FROM tree t JOIN records r ON r.id=t.user_id ORDER BY t.depth,r.id LIMIT 100`,[id])).rows;}
+  async function network(id){await user(db,id);return (await db.query(`WITH RECURSIVE tree AS (SELECT user_id,parent_id,position,0 AS depth,ARRAY[user_id] AS path FROM member_profiles WHERE user_id=$1 UNION ALL SELECT p.user_id,p.parent_id,p.position,t.depth+1,t.path||p.user_id FROM member_profiles p JOIN tree t ON p.parent_id=t.user_id WHERE t.depth<3 AND NOT p.user_id=ANY(t.path)) SELECT r.id,r.data->>'memberId' AS "memberId",r.data->>'phone' AS phone,r.data->>'name' AS name,COALESCE(NULLIF(r.data->>'username',''),r.data->>'legacyUsername') AS username,t.parent_id,t.position,t.depth FROM tree t JOIN records r ON r.id=t.user_id ORDER BY t.depth,r.id LIMIT 100`,[id])).rows;}
   async function remove(id,input,actor){if(['Dispatch Center Manager','Service Center Manager'].includes(actor.role))fail('Center managers cannot delete members',403);return db.transaction(async c=>{await c.query('SELECT pg_advisory_xact_lock(76241905)');const u=await user(c,id,true);if(u.data.deletedAt)return {deleted:true,replayed:true};if(Number(input.version)!==u.version)fail('Member changed. Refresh before deleting.',409);const assignments=(await c.query('SELECT * FROM coordinator_assignments WHERE user_id=$1',[u.id])).rows;const data={...u.data,status:'Inactive',deletedAt:new Date().toISOString(),deletedBy:actor.username,deletedReason:text(input.reason,1000)||'Deleted by administrator',deletedAssignments:assignments};await c.query('UPDATE records SET data=$2,version=version+1,updated_at=now() WHERE id=$1',[u.id,data]);await c.query('DELETE FROM member_sessions WHERE user_id=$1',[u.id]);await c.query('UPDATE member_password_resets SET used_at=now() WHERE user_id=$1 AND used_at IS NULL',[u.id]);await c.query('DELETE FROM coordinator_assignments WHERE user_id=$1',[u.id]);await audit(c,u.id,'Deleted member',{actor:actor.username,reason:data.deletedReason,assignmentsRemoved:assignments.length,historyPreserved:true});return {deleted:true};});}
   return {lookup,detail,update,action,related,network,remove};
 }
