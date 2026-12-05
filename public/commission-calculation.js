@@ -483,7 +483,8 @@
       companyTagline: brandInit.tagline || 'Products, people and shared progress.',
       companyPhone: brandInit.phone || '',
       companyEmail: brandInit.email || '',
-      companyAddress: brandInit.address || ''
+      companyAddress: brandInit.address || '',
+      showAllProducts: true
     };
 
     function renderShell() {
@@ -520,7 +521,14 @@
         const btn = main.querySelector('#cc-refresh');
         btn.disabled = true;
         try {
+          const prevBrand = data.branding || {};
           data = await api('commission-calculation');
+          const nextBrand = data.branding || {};
+          if (proposalState.companyName === (prevBrand.siteName || 'Dynamic Life Success')) proposalState.companyName = nextBrand.siteName || 'Dynamic Life Success';
+          if (proposalState.companyTagline === (prevBrand.tagline || 'Products, people and shared progress.')) proposalState.companyTagline = nextBrand.tagline || 'Products, people and shared progress.';
+          if (proposalState.companyPhone === (prevBrand.phone || '')) proposalState.companyPhone = nextBrand.phone || '';
+          if (proposalState.companyEmail === (prevBrand.email || '')) proposalState.companyEmail = nextBrand.email || '';
+          if (proposalState.companyAddress === (prevBrand.address || '')) proposalState.companyAddress = nextBrand.address || '';
           toast('Products and commission policy refreshed');
           renderShell();
         } catch (err) {
@@ -1657,6 +1665,10 @@
             <label class="cc-prop-wide">Additional Terms / Notes
               <textarea data-prop="customNotes" rows="2" maxlength="1000">${esc(proposalState.customNotes)}</textarea>
             </label>
+            <label class="toggle-field cc-inline-toggle">
+              <input type="checkbox" role="switch" data-prop-check="showAllProducts" ${proposalState.showAllProducts ? 'checked' : ''}>
+              <span>Show all catalog products in schedule</span>
+            </label>
           </div>
         </section>
 
@@ -1680,13 +1692,13 @@
           { name: 'Growth Plan', mult: 2 },
           { name: 'Scale Plan', mult: 4 }
         ];
-        const scheduleProducts = allProducts.slice(0, 12);
+        const scheduleProducts = proposalState.showAllProducts ? allProducts : allProducts.slice(0, 12);
 
         const doc = container.querySelector('#cc-proposal-doc');
         doc.innerHTML = `
-          <header class="cc-doc-header">
+          <div class="cc-doc-header">
             <div class="cc-doc-brand">
-              <img src="${esc(logoSrc)}" alt="${esc(proposalState.companyName)} logo">
+              <img class="cc-doc-logo" src="${esc(logoSrc)}" alt="${esc(proposalState.companyName)} logo">
               <div>
                 <strong>${esc(proposalState.companyName)}</strong>
                 ${proposalState.companyTagline ? `<p>${esc(proposalState.companyTagline)}</p>` : ''}
@@ -1699,7 +1711,7 @@
               <div><span>Website:</span> ${esc(location.origin)}</div>
               <div><span>Ref #:</span> <b>${esc(proposalState.referenceNo)}</b> · <span>Date:</span> ${esc(proposalState.proposalDate)}</div>
             </div>
-          </header>
+          </div>
 
           <section class="cc-doc-hero">
             <div class="cc-doc-hero-main">
@@ -1873,7 +1885,7 @@
             </div>
           </section>
 
-          <footer class="cc-doc-footer">
+          <div class="cc-doc-footer">
             <div class="cc-doc-sign">
               <div class="cc-doc-sign-line"></div>
               <strong>Authorized Signatory</strong>
@@ -1886,8 +1898,17 @@
               <span>${esc(proposalState.partnerName || 'Partner Signature')}</span>
               <small>${esc(proposalState.territory || pt.defaultTerritory)}</small>
             </div>
-          </footer>
+          </div>
         `;
+        const logoImg = doc.querySelector('.cc-doc-logo');
+        if (logoImg) {
+          logoImg.addEventListener('error', () => {
+            if (!logoImg.dataset.fallbackApplied) {
+              logoImg.dataset.fallbackApplied = '1';
+              logoImg.src = '/brand/logo.jpg';
+            }
+          });
+        }
       }
 
       container.querySelectorAll('[data-proposal-role]').forEach(btn => {
@@ -1916,6 +1937,14 @@
         const key = el.dataset.prop;
         el.addEventListener('input', () => {
           proposalState[key] = el.value;
+          drawDocument();
+        });
+      });
+
+      container.querySelectorAll('[data-prop-check]').forEach(el => {
+        const key = el.dataset.propCheck;
+        el.addEventListener('change', () => {
+          proposalState[key] = el.checked;
           drawDocument();
         });
       });
