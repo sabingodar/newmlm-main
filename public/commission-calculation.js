@@ -7,6 +7,160 @@
     wholesale: 'Wholesale Panel'
   };
 
+  const PROPOSAL_TYPES = [
+    {
+      key: 'dispatch',
+      title: 'Dispatch Center',
+      kicker: 'LOGISTICS & FULFILLMENT HUB',
+      shortDesc: 'Authorized stock hub, order dispatch & per-unit fulfillment commission.',
+      headline: 'Dispatch Center Partnership Proposal',
+      defaultTerritory: 'Assigned Dispatch Service Zone',
+      defaultUnits: 250,
+      investmentNote: 'Working stock allocation and center setup deposit as per mutual agreement.',
+      overview: 'Become an official Dispatch Center partner responsible for holding verified inventory, fulfilling member & retail orders across your assigned zone, and earning guaranteed per-unit dispatch commissions on every shipped product.',
+      benefits: [
+        'Guaranteed fixed NPR dispatch commission credited automatically on every dispatched product unit.',
+        'Official authorization as a regional fulfillment & customer pickup center.',
+        'Protected center wallet ledger with transparent balance, reserved funds and withdrawal history.',
+        'Flexible payouts to Bank Account, Digital Wallet or Cash with verified receipt tracking.',
+        'Steady recurring volume generated from both website orders and member network purchases.',
+        'Eligible to combine center operations with personal product sharing and network growth.'
+      ],
+      features: [
+        'Real-Time Center Inventory Portal (On-Hand, Reserved and Available stock)',
+        'Challan-based Stock Transfers with quantity verification and printable bills',
+        'Order Dispatch Workflow (Confirmed → Partially Dispatched → Dispatched → Delivered)',
+        'Courier Tracking URL, Delivery Notes and Customer Pickup support',
+        'Automated Dispatch Commission Ledger & Self-Service Withdrawal Requests',
+        'Role-Scoped Dispatch Center Manager access with audit history'
+      ]
+    },
+    {
+      key: 'country',
+      title: 'Country Coordinator',
+      kicker: 'NATIONAL TERRITORY',
+      shortDesc: 'Nationwide territory leadership & country-level per-unit commission.',
+      headline: 'Country Coordinator Partnership Proposal',
+      defaultTerritory: 'Nepal (Nationwide)',
+      defaultUnits: 2000,
+      investmentNote: 'National leadership qualification, strategic rollout plan and territory agreement.',
+      overview: 'Lead nationwide market expansion as an official Country Coordinator. Earn country-level regional commissions across eligible product sales throughout the nation while mentoring Province, District and City Franchise leaders.',
+      benefits: [
+        'Nationwide per-unit Country Coordinator commission across eligible catalog sales.',
+        'Exclusive national-level leadership recognition and territory assignment.',
+        'Compounding income potential as new Province, District and City hubs launch.',
+        'Zero inventory holding compulsion—earn directly from verified platform order volume.',
+        'Additional income eligibility via Direct Affiliate Rank sales and Binary Network Step payouts.',
+        'Direct coordination with central management on campaigns, launches and expansion.'
+      ],
+      features: [
+        'Dedicated Regional Coordinator Portal scoped to the entire Country',
+        'Live Territory Analytics: Total Members, Orders, Purchase Value and Business Volume (BV)',
+        'Date-range & member search reporting for territory performance tracking',
+        'Automatic Country Commission configuration on every product in the catalog',
+        'Product Share Links & Sponsor Attribution for personal direct sales',
+        'Unified Member Wallet Ledger with transparent payout settlements'
+      ]
+    },
+    {
+      key: 'province',
+      title: 'Province Coordinator',
+      kicker: 'PROVINCIAL TERRITORY',
+      shortDesc: 'Province-wide coordination, partner onboarding & provincial override.',
+      headline: 'Province Coordinator Partnership Proposal',
+      defaultTerritory: 'Assigned Province (e.g., Bagmati Province)',
+      defaultUnits: 1000,
+      investmentNote: 'Provincial coordination commitment and territory activation criteria.',
+      overview: 'Oversee and grow the business ecosystem across an entire province. As Province Coordinator, you support District Coordinators and City Franchises while earning a fixed provincial commission per product unit sold in your territory.',
+      benefits: [
+        'Dedicated per-unit Province Coordinator commission across provincial order volume.',
+        'Exclusive single-assignee protection for your assigned province territory.',
+        'Strong recurring income driven by active district teams and repeat consumer orders.',
+        'Dual earning power: combine territorial overrides with personal network & rank income.',
+        'Early leadership advantage to develop high-performing district and city hubs.',
+        'Marketing, product training and operational backing from central headquarters.'
+      ],
+      features: [
+        'Province-Scoped Regional Dashboard with member & order visibility',
+        'Live Business Volume (BV) and Net Sales tracking by date range',
+        'District & City expansion monitoring within your province',
+        'Product-wise fixed provincial commission rates snapshot on checkout',
+        'Member Network Binary Tree & Referral Team Management tools',
+        'Instant Wallet Credits and Reward Points redemption benefits'
+      ]
+    },
+    {
+      key: 'district',
+      title: 'District Coordinator',
+      kicker: 'DISTRICT TERRITORY',
+      shortDesc: 'District-level market leadership, team activation & unit commissions.',
+      headline: 'District Coordinator Partnership Proposal',
+      defaultTerritory: 'Assigned District (e.g., Kathmandu)',
+      defaultUnits: 400,
+      investmentNote: 'District activation target and local market development plan.',
+      overview: 'Drive customer acquisition, member training and local brand presence across your assigned district. Earn consistent district-level commissions per unit sold alongside direct sales and network bonuses.',
+      benefits: [
+        'Fixed per-unit District Coordinator commission on eligible district product sales.',
+        'Protected district territory assignment preventing internal overlap.',
+        'Fast-growing local earnings as city franchises and active buyers multiply.',
+        'Earn extra Direct Rank commissions when sharing products with customers.',
+        'Qualify for Binary Network Step & Affiliate upline commissions and Rank Rewards.',
+        'Low operational overhead with full digital order, payment and delivery infrastructure.'
+      ],
+      features: [
+        'District Coordinator Report showing scoped members, orders and BV',
+        'Member Registration, Referral Links & Binary Placement support',
+        'Website, Quick Order, Discount Panel and Wholesale Panel product access',
+        'Verified Bank, eSewa & Khalti checkout flows for local buyers',
+        'Real-Time Wallet Ledger, Earnings Breakdown and Withdrawal Tracking',
+        'Built-in CRM Lead & Support Ticket workflow for district prospects'
+      ]
+    },
+    {
+      key: 'city',
+      title: 'City Franchise Coordinator',
+      kicker: 'CITY / LOCAL FRANCHISE',
+      shortDesc: 'Local franchise presence, community hub & city-level commissions.',
+      headline: 'City Franchise Coordinator Partnership Proposal',
+      defaultTerritory: 'Assigned City / Municipality',
+      defaultUnits: 200,
+      investmentNote: 'City franchise onboarding, local display kit and starter inventory option.',
+      overview: 'Represent the brand locally as an authorized City Franchise Coordinator. Act as the trusted neighborhood touchpoint for product awareness, member onboarding and repeat purchases while earning per-unit city franchise commissions.',
+      benefits: [
+        'Guaranteed per-unit City Franchise commission on eligible city-level product sales.',
+        'Exclusive city/municipality territory assignment for local brand representation.',
+        'High repeat-purchase potential from wellness & everyday lifestyle essentials.',
+        'Direct Rank Sales commission + Purchase/Sales Reward Points on shared orders.',
+        'Optional synergy with Dispatch Center pickup services for higher unit margins.',
+        'Step-by-step mentorship from District, Province and Head Office teams.'
+      ],
+      features: [
+        'City-Scoped Performance Dashboard (Members, Orders, Sales & BV)',
+        'Direct Product Share Links with automatic sponsor & rank commission attribution',
+        'Discount Panel Reward Point redemption & promotional Coupon support',
+        'Wholesale Slab Discounts for bulk local community orders',
+        'Digital Product Catalog with MRP, features, videos and warranty info',
+        'Transparent Wallet & Rank Matching Progress Tracker'
+      ]
+    }
+  ];
+
+  function safeLogoUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return '/brand/logo.jpg';
+    const trimmed = url.trim();
+    if (/^\/(?:brand\/[a-z0-9._-]+|assets\/[a-f0-9-]{36}|media\/\d+\.img)$/i.test(trimmed)) return trimmed;
+    try {
+      const u = new URL(trimmed, location.origin);
+      if (u.origin === location.origin && ['http:', 'https:'].includes(u.protocol)) return u.pathname + u.search;
+    } catch {}
+    return '/brand/logo.jpg';
+  }
+
+  function safePositiveOrZero(val) {
+    const n = Number(val);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }
+
   function toCents(value) {
     const n = Number(value);
     if (!Number.isFinite(n) || n < 0) return 0;
@@ -306,14 +460,41 @@
     let sheetUplineDepth = Math.max(5, data.networkPolicy?.data?.steps?.length || 5);
     let sheetEdits = new Map(); // productId -> partial overrides
 
+    // Tab 3 (Proposal) state
+    const brandInit = data.branding || {};
+    let proposalRole = 'dispatch';
+    const currentDateLabel = new Date().toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Asia/Kathmandu'
+    });
+    let proposalState = {
+      partnerName: 'Authorized Partner / Applicant',
+      partnerContact: '',
+      territory: PROPOSAL_TYPES[0].defaultTerritory,
+      referenceNo: 'DLS-PROP-' + new Date().getFullYear() + '-01',
+      proposalDate: currentDateLabel,
+      monthlyUnits: PROPOSAL_TYPES[0].defaultUnits,
+      customRatePerUnit: '',
+      investmentNote: PROPOSAL_TYPES[0].investmentNote,
+      customNotes: 'All commissions are calculated as per official company product configurations and settled upon verified payment and order dispatch.',
+      companyName: brandInit.siteName || 'Dynamic Life Success',
+      companyTagline: brandInit.tagline || 'Products, people and shared progress.',
+      companyPhone: brandInit.phone || '',
+      companyEmail: brandInit.email || '',
+      companyAddress: brandInit.address || ''
+    };
+
     function renderShell() {
       const liveNet = data.networkPolicy?.data || {};
+      document.body.classList.toggle('cc-print-proposal', tab === 'proposal');
       main.innerHTML = `
         <div class="page-heading">
           <div>
             <span class="eyebrow">FINANCE &amp; DISTRIBUTION SIMULATOR</span>
             <h1>Commission Calculation</h1>
-            <p>Check exact commission distribution on a single sale or review and test all products in an Excel-style sheet. Manual entries here are for simulation only and do not modify saved products.</p>
+            <p>Check exact commission distribution on a single sale, review all products in an Excel-style sheet, or generate ready-to-present partner proposals.</p>
           </div>
           <div class="actions">
             <span class="commission-policy-version">Network Policy v${esc(data.networkPolicy?.version ?? 1)} · ${liveNet.stepEnabled ? 'Step ON' : 'Step OFF'}${liveNet.affiliateEnabled ? ' · Affiliate ON' : ''}</span>
@@ -323,6 +504,7 @@
         <nav class="cms-tabs" aria-label="Commission calculation views">
           <button type="button" data-cc-tab="single" aria-selected="${tab === 'single'}">Single Sale &amp; Manual Calculator</button>
           <button type="button" data-cc-tab="sheet" aria-selected="${tab === 'sheet'}">All Products Sheet (Excel View)</button>
+          <button type="button" data-cc-tab="proposal" aria-selected="${tab === 'proposal'}">Proposal</button>
         </nav>
         <div id="cc-body"></div>
       `;
@@ -350,6 +532,8 @@
       const body = main.querySelector('#cc-body');
       if (tab === 'sheet') {
         renderSheetTab(body);
+      } else if (tab === 'proposal') {
+        renderProposalTab(body);
       } else {
         renderSingleTab(body);
       }
@@ -1372,6 +1556,400 @@
       };
 
       drawRows();
+    }
+
+    function roleCommissionForProduct(product, roleKey) {
+      if (roleKey === 'dispatch') return safePositiveOrZero(product?.dispatchCommission);
+      return safePositiveOrZero(product?.regionalCommissions?.[roleKey]);
+    }
+
+    function roleDefaultCommission(roleKey) {
+      const defs = data.productCommissionDefaults || {};
+      if (roleKey === 'dispatch') return safePositiveOrZero(defs.dispatchCommission);
+      return safePositiveOrZero(defs.regionalCommissions?.[roleKey]);
+    }
+
+    function renderProposalTab(container) {
+      const products = (data.products || []).filter(p => p.status === 'Active');
+      const allProducts = products.length ? products : (data.products || []);
+      const ranks = (data.ranks || []).filter(r => r.status === 'Active');
+      const net = data.networkPolicy?.data || {};
+      const logoSrc = safeLogoUrl(data.branding?.logoUrl);
+
+      function getRoleSummary(roleKey) {
+        const rates = allProducts.map(p => roleCommissionForProduct(p, roleKey));
+        const nonZeroRates = rates.filter(r => r > 0);
+        const avgCatalogRate = nonZeroRates.length
+          ? nonZeroRates.reduce((sum, n) => sum + n, 0) / nonZeroRates.length
+          : (rates.length ? rates.reduce((sum, n) => sum + n, 0) / rates.length : 0);
+        const defaultRate = roleDefaultCommission(roleKey);
+        const hasManualOverride = proposalState.customRatePerUnit !== '' && Number.isFinite(Number(proposalState.customRatePerUnit));
+        const effectiveRate = hasManualOverride
+          ? safePositiveOrZero(proposalState.customRatePerUnit)
+          : (avgCatalogRate > 0 ? round2(avgCatalogRate) : round2(defaultRate));
+        return { avgCatalogRate: round2(avgCatalogRate), defaultRate: round2(defaultRate), effectiveRate, hasManualOverride };
+      }
+
+      container.innerHTML = `
+        <section class="cc-proposal-boxes" aria-label="Select proposal category">
+          ${PROPOSAL_TYPES.map(pt => {
+            const summary = getRoleSummary(pt.key);
+            const selected = proposalRole === pt.key;
+            return `
+              <button type="button" class="cc-proposal-box ${selected ? 'is-selected' : ''}" data-proposal-role="${pt.key}" aria-pressed="${selected}">
+                <span class="cc-proposal-box-kicker">${esc(pt.kicker)}</span>
+                <strong>${esc(pt.title)}</strong>
+                <p>${esc(pt.shortDesc)}</p>
+                <div class="cc-proposal-box-rate">
+                  <span>Avg / Unit</span>
+                  <b>${formatRs(summary.avgCatalogRate || summary.defaultRate)}</b>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </section>
+
+        <section class="panel cc-proposal-controls">
+          <div class="section-head">
+            <div>
+              <span class="panel-kicker">CUSTOMIZE PROPOSAL DETAILS</span>
+              <h2>Personalize &amp; Export</h2>
+            </div>
+            <div class="actions">
+              <button type="button" class="button" id="cc-prop-copy">Copy Summary</button>
+              <button type="button" class="primary" id="cc-prop-print">Print / Save PDF</button>
+            </div>
+          </div>
+          <div class="cc-proposal-form-grid">
+            <label>Prepared For (Partner / Firm Name)
+              <input type="text" data-prop="partnerName" maxlength="140" value="${esc(proposalState.partnerName)}">
+            </label>
+            <label>Partner Phone / Email (Optional)
+              <input type="text" data-prop="partnerContact" maxlength="140" value="${esc(proposalState.partnerContact)}" placeholder="e.g. +977-98XXXXXXXX">
+            </label>
+            <label>Assigned Territory / Location
+              <input type="text" data-prop="territory" maxlength="160" value="${esc(proposalState.territory)}">
+            </label>
+            <label>Proposal Reference #
+              <input type="text" data-prop="referenceNo" maxlength="60" value="${esc(proposalState.referenceNo)}">
+            </label>
+            <label>Projected Monthly Sales (Units)
+              <input type="number" data-prop="monthlyUnits" min="1" max="1000000" step="1" value="${esc(proposalState.monthlyUnits)}">
+            </label>
+            <label>Override Rate / Unit (Optional Rs.)
+              <input type="number" data-prop="customRatePerUnit" min="0" max="${MAX_AMOUNT}" step="0.01" value="${esc(proposalState.customRatePerUnit)}" placeholder="Auto from products">
+            </label>
+            <label>Company Name
+              <input type="text" data-prop="companyName" maxlength="140" value="${esc(proposalState.companyName)}">
+            </label>
+            <label>Company Phone
+              <input type="text" data-prop="companyPhone" maxlength="80" value="${esc(proposalState.companyPhone)}" placeholder="+977-...">
+            </label>
+            <label>Company Email
+              <input type="text" data-prop="companyEmail" maxlength="120" value="${esc(proposalState.companyEmail)}" placeholder="info@company.com">
+            </label>
+            <label>Company Address
+              <input type="text" data-prop="companyAddress" maxlength="200" value="${esc(proposalState.companyAddress)}" placeholder="Office address">
+            </label>
+            <label class="cc-prop-wide">Investment / Deposit Note
+              <input type="text" data-prop="investmentNote" maxlength="300" value="${esc(proposalState.investmentNote)}">
+            </label>
+            <label class="cc-prop-wide">Additional Terms / Notes
+              <textarea data-prop="customNotes" rows="2" maxlength="1000">${esc(proposalState.customNotes)}</textarea>
+            </label>
+          </div>
+        </section>
+
+        <article class="cc-proposal-doc" id="cc-proposal-doc"></article>
+      `;
+
+      function drawDocument() {
+        const pt = PROPOSAL_TYPES.find(x => x.key === proposalRole) || PROPOSAL_TYPES[0];
+        const summary = getRoleSummary(pt.key);
+        const monthlyUnits = Math.max(1, Math.floor(Number(proposalState.monthlyUnits) || pt.defaultUnits));
+        const unitRate = summary.effectiveRate;
+        const monthlyIncome = round2(monthlyUnits * unitRate);
+        const quarterlyIncome = round2(monthlyIncome * 3);
+        const annualIncome = round2(monthlyIncome * 12);
+        const stepTotalPct = Array.isArray(net.steps)
+          ? net.steps.reduce((sum, s) => sum + (Number(s.rate) || 0), 0)
+          : 0;
+        const tierMultipliers = [
+          { name: 'Starter Milestone', mult: 0.5 },
+          { name: 'Target Plan', mult: 1 },
+          { name: 'Growth Plan', mult: 2 },
+          { name: 'Scale Plan', mult: 4 }
+        ];
+        const scheduleProducts = allProducts.slice(0, 12);
+
+        const doc = container.querySelector('#cc-proposal-doc');
+        doc.innerHTML = `
+          <header class="cc-doc-header">
+            <div class="cc-doc-brand">
+              <img src="${esc(logoSrc)}" alt="${esc(proposalState.companyName)} logo">
+              <div>
+                <strong>${esc(proposalState.companyName)}</strong>
+                ${proposalState.companyTagline ? `<p>${esc(proposalState.companyTagline)}</p>` : ''}
+              </div>
+            </div>
+            <div class="cc-doc-contact">
+              ${proposalState.companyAddress ? `<div><span>Address:</span> ${esc(proposalState.companyAddress)}</div>` : ''}
+              ${proposalState.companyPhone ? `<div><span>Phone:</span> ${esc(proposalState.companyPhone)}</div>` : ''}
+              ${proposalState.companyEmail ? `<div><span>Email:</span> ${esc(proposalState.companyEmail)}</div>` : ''}
+              <div><span>Website:</span> ${esc(location.origin)}</div>
+              <div><span>Ref #:</span> <b>${esc(proposalState.referenceNo)}</b> · <span>Date:</span> ${esc(proposalState.proposalDate)}</div>
+            </div>
+          </header>
+
+          <section class="cc-doc-hero">
+            <div class="cc-doc-hero-main">
+              <span class="cc-doc-badge">OFFICIAL BUSINESS PROPOSAL · ${esc(pt.kicker)}</span>
+              <h2>${esc(pt.headline)}</h2>
+              <p>${esc(pt.overview)}</p>
+            </div>
+            <div class="cc-doc-meta-box">
+              <div><small>Prepared For</small><strong>${esc(proposalState.partnerName || 'Authorized Partner')}</strong></div>
+              ${proposalState.partnerContact ? `<div><small>Partner Contact</small><span>${esc(proposalState.partnerContact)}</span></div>` : ''}
+              <div><small>Assigned Territory</small><strong>${esc(proposalState.territory || pt.defaultTerritory)}</strong></div>
+              <div><small>Currency &amp; Market</small><span>NPR (Nepal)</span></div>
+            </div>
+          </section>
+
+          <section class="cc-doc-kpis">
+            <div class="cc-doc-kpi">
+              <small>${summary.hasManualOverride ? 'Projected Rate / Unit' : 'Catalog Avg Commission / Unit'}</small>
+              <strong>${formatRs(unitRate)}</strong>
+              <span>Default setting: ${formatRs(summary.defaultRate)} / unit</span>
+            </div>
+            <div class="cc-doc-kpi cc-doc-kpi-accent">
+              <small>Projected Monthly Income</small>
+              <strong>${formatRs(monthlyIncome)}</strong>
+              <span>At ${formatNum(monthlyUnits)} units / month</span>
+            </div>
+            <div class="cc-doc-kpi">
+              <small>Projected Quarterly Income</small>
+              <strong>${formatRs(quarterlyIncome)}</strong>
+              <span>3 months sustained volume</span>
+            </div>
+            <div class="cc-doc-kpi cc-doc-kpi-good">
+              <small>Projected Annual Income</small>
+              <strong>${formatRs(annualIncome)}</strong>
+              <span>12 months territory projection</span>
+            </div>
+          </section>
+
+          <section class="cc-doc-two-col">
+            <div class="cc-doc-card">
+              <span class="cc-doc-section-kicker">VALUE PROPOSITION</span>
+              <h3>Key Benefits for Partner</h3>
+              <ul class="cc-doc-list">
+                ${pt.benefits.map(b => `<li>${esc(b)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="cc-doc-card">
+              <span class="cc-doc-section-kicker">PLATFORM CAPABILITIES</span>
+              <h3>Included Features &amp; Tools</h3>
+              <ul class="cc-doc-list">
+                ${pt.features.map(f => `<li>${esc(f)}</li>`).join('')}
+              </ul>
+            </div>
+          </section>
+
+          <section class="cc-doc-section">
+            <div class="cc-doc-section-head">
+              <div>
+                <span class="cc-doc-section-kicker">INCOME PLAN &amp; PROJECTIONS</span>
+                <h3>Monthly &amp; Annual Earning Roadmap</h3>
+              </div>
+              <span class="cc-doc-pill">Base Rate: ${formatRs(unitRate)} / unit</span>
+            </div>
+            <div class="table-scroll">
+              <table class="cc-doc-table">
+                <thead>
+                  <tr>
+                    <th>Volume Milestone</th>
+                    <th>Monthly Units</th>
+                    <th>Commission / Unit</th>
+                    <th>Monthly Income</th>
+                    <th>Quarterly Income</th>
+                    <th>Annual Income</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tierMultipliers.map(t => {
+                    const units = Math.max(1, Math.round(monthlyUnits * t.mult));
+                    const m = round2(units * unitRate);
+                    return `<tr class="${t.mult === 1 ? 'cc-doc-row-highlight' : ''}">
+                      <td><strong>${esc(t.name)}</strong></td>
+                      <td class="cc-num">${formatNum(units)} units</td>
+                      <td class="cc-num">${formatRs(unitRate)}</td>
+                      <td class="cc-num"><strong>${formatRs(m)}</strong></td>
+                      <td class="cc-num">${formatRs(m * 3)}</td>
+                      <td class="cc-num"><strong>${formatRs(m * 12)}</strong></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="cc-doc-section">
+            <div class="cc-doc-section-head">
+              <div>
+                <span class="cc-doc-section-kicker">LIVE PRODUCT COMMISSION SCHEDULE</span>
+                <h3>Per-Product ${esc(pt.title)} Commission (${allProducts.length} Catalog Products)</h3>
+              </div>
+              <span class="cc-doc-pill">Showing ${scheduleProducts.length} of ${allProducts.length} products</span>
+            </div>
+            <div class="table-scroll">
+              <table class="cc-doc-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Sales Price</th>
+                    <th>BV</th>
+                    <th>${esc(pt.title)} / Unit</th>
+                    <th>100 Units Payout</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${scheduleProducts.map(p => {
+                    const rate = roleCommissionForProduct(p, pt.key);
+                    return `<tr>
+                      <td class="muted">${p.id}</td>
+                      <td><strong>${esc(p.name)}</strong></td>
+                      <td>${esc(p.category || '—')}</td>
+                      <td class="cc-num">${formatRs(p.price)}</td>
+                      <td class="cc-num">${formatNum(p.bv)}</td>
+                      <td class="cc-num"><strong>${formatRs(rate)}</strong></td>
+                      <td class="cc-num">${formatRs(rate * 100)}</td>
+                    </tr>`;
+                  }).join('') || '<tr><td colspan="7" class="muted">No products found in catalog yet.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="cc-doc-section">
+            <span class="cc-doc-section-kicker">ADDITIONAL EARNING OPPORTUNITIES</span>
+            <h3>Complete Multi-Stream Compensation Ecosystem</h3>
+            <div class="cc-doc-streams">
+              <div class="cc-doc-stream">
+                <strong>1. Direct Sales Rank Commission</strong>
+                <p>Earn extra fixed per-unit direct commissions whenever orders come through your referral or shared product links.</p>
+                <div class="cc-doc-tags">
+                  ${ranks.map(r => `<span>${esc(r.name)}</span>`).join('') || '<span>Configured Affiliate Ranks</span>'}
+                </div>
+              </div>
+              <div class="cc-doc-stream">
+                <strong>2. Network Binary Step &amp; Affiliate Income</strong>
+                <p>Current policy: ${net.stepEnabled ? 'Active' : 'Configured'} (${Array.isArray(net.steps) ? net.steps.length : 0} steps totaling ${stepTotalPct.toFixed(2)}% on ${net.basis === 'net_sales' ? 'Net Sales' : 'BV × ' + formatRs(net.bvPointValue || 1)}${net.affiliateEnabled ? ' + ' + Number(net.affiliateRate || 0).toFixed(2) + '% Affiliate bonus' : ''}).</p>
+              </div>
+              <div class="cc-doc-stream">
+                <strong>3. Reward Points &amp; Rank Matching</strong>
+                <p>Members earn Purchase &amp; Sales Reward Points (1 pt = ${formatRs(data.rewardRedemption?.pointValue ?? 1)}) redeemable in Discount Panel, plus one-time Rank Matching wallet awards.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="cc-doc-two-col">
+            <div class="cc-doc-card">
+              <span class="cc-doc-section-kicker">ONBOARDING PROCESS</span>
+              <h3>4-Step Activation Roadmap</h3>
+              <ol class="cc-doc-steps">
+                <li><strong>Application &amp; KYC Verification:</strong> Submit partner identity, contact and territory details.</li>
+                <li><strong>Territory &amp; Agreement Approval:</strong> Head office approves your assigned zone and agreement terms.</li>
+                <li><strong>Portal &amp; Stock Activation:</strong> Receive dedicated credentials, pricing panels and stock/commission setup.</li>
+                <li><strong>Launch &amp; Automated Payouts:</strong> Start fulfilling/coordinating orders and withdraw commissions seamlessly.</li>
+              </ol>
+            </div>
+            <div class="cc-doc-card">
+              <span class="cc-doc-section-kicker">COMMERCIAL TERMS</span>
+              <h3>Investment &amp; Policy Notes</h3>
+              <p class="cc-doc-note-block"><strong>Investment / Setup Requirement:</strong><br>${esc(proposalState.investmentNote)}</p>
+              <p class="cc-doc-note-block"><strong>Terms &amp; Settlement Notes:</strong><br>${esc(proposalState.customNotes)}</p>
+            </div>
+          </section>
+
+          <footer class="cc-doc-footer">
+            <div class="cc-doc-sign">
+              <div class="cc-doc-sign-line"></div>
+              <strong>Authorized Signatory</strong>
+              <span>${esc(proposalState.companyName)}</span>
+              <small>${esc([proposalState.companyPhone, proposalState.companyEmail].filter(Boolean).join(' · ') || 'Head Office')}</small>
+            </div>
+            <div class="cc-doc-sign">
+              <div class="cc-doc-sign-line"></div>
+              <strong>Partner / Applicant Acceptance</strong>
+              <span>${esc(proposalState.partnerName || 'Partner Signature')}</span>
+              <small>${esc(proposalState.territory || pt.defaultTerritory)}</small>
+            </div>
+          </footer>
+        `;
+      }
+
+      container.querySelectorAll('[data-proposal-role]').forEach(btn => {
+        btn.onclick = () => {
+          const nextKey = btn.dataset.proposalRole;
+          const prevType = PROPOSAL_TYPES.find(x => x.key === proposalRole);
+          const nextType = PROPOSAL_TYPES.find(x => x.key === nextKey);
+          proposalRole = nextKey;
+          if (nextType) {
+            if (!proposalState.territory || proposalState.territory === prevType?.defaultTerritory) {
+              proposalState.territory = nextType.defaultTerritory;
+            }
+            if (!proposalState.investmentNote || proposalState.investmentNote === prevType?.investmentNote) {
+              proposalState.investmentNote = nextType.investmentNote;
+            }
+            if (!proposalState.monthlyUnits || Number(proposalState.monthlyUnits) === prevType?.defaultUnits) {
+              proposalState.monthlyUnits = nextType.defaultUnits;
+            }
+            proposalState.customRatePerUnit = '';
+          }
+          renderProposalTab(container);
+        };
+      });
+
+      container.querySelectorAll('[data-prop]').forEach(el => {
+        const key = el.dataset.prop;
+        el.addEventListener('input', () => {
+          proposalState[key] = el.value;
+          drawDocument();
+        });
+      });
+
+      container.querySelector('#cc-prop-print').onclick = () => {
+        document.body.classList.add('cc-print-proposal');
+        window.print();
+      };
+
+      container.querySelector('#cc-prop-copy').onclick = async () => {
+        const pt = PROPOSAL_TYPES.find(x => x.key === proposalRole) || PROPOSAL_TYPES[0];
+        const summary = getRoleSummary(pt.key);
+        const units = Math.max(1, Math.floor(Number(proposalState.monthlyUnits) || pt.defaultUnits));
+        const monthly = round2(units * summary.effectiveRate);
+        const text = [
+          `${proposalState.companyName} — ${pt.headline}`,
+          `Ref: ${proposalState.referenceNo} | Date: ${proposalState.proposalDate}`,
+          `Prepared For: ${proposalState.partnerName} (${proposalState.territory})`,
+          `Rate / Unit: ${formatRs(summary.effectiveRate)} | Monthly (${units} units): ${formatRs(monthly)} | Annual: ${formatRs(monthly * 12)}`,
+          '',
+          'Key Benefits:',
+          ...pt.benefits.map(b => `- ${b}`),
+          '',
+          `Contact: ${[proposalState.companyPhone, proposalState.companyEmail, proposalState.companyAddress].filter(Boolean).join(' | ')}`
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          toast('Proposal summary copied to clipboard');
+        } catch {
+          toast('Unable to copy automatically; use Print / Save PDF');
+        }
+      };
+
+      drawDocument();
     }
 
     function downloadCsv(rows, name) {
