@@ -62,3 +62,83 @@ form label[hidden],form [data-bank-payment][hidden]{display:none!important}.chec
 .order-payment-review .crm-filters{padding:12px 0}
 .order-payment-review .badge{white-space:nowrap}
 .cms-tabs button[aria-pressed=true]{background:#1b553f;color:#fff}
+
+/* Commission Calculation & Excel Product Sheet */
+.cc-toolbar-panel,.cc-inputs-panel,.cc-results-panel,.cc-sheet-panel{padding:22px}
+.cc-top-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,1.5fr) minmax(160px,1fr) minmax(180px,1fr) auto;gap:12px;align-items:end}
+.cc-top-controls label,.cc-sheet-toolbar label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#4d6380;margin:0}
+.cc-top-actions,.cc-sheet-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cc-workspace-grid{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.3fr);gap:20px;align-items:start}
+.cc-inputs-panel .section-head,.cc-results-panel .section-head{padding:0 0 16px;margin-bottom:18px;border-bottom:1px solid #edf0f5}
+.cc-form-body{display:flex;flex-direction:column;gap:20px}
+.cc-input-group{border:1px solid #e6edf5;border-radius:8px;padding:16px;background:#fbfcfe}
+.cc-input-group h3{margin:0 0 12px;font-size:13px;color:#1d3554}
+.cc-group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.cc-group-head h3{margin:0}
+.cc-inline-toggle{align-self:end;padding:9px 10px;border:1px solid #dce5f0;border-radius:6px;background:#fff}
+.cc-steps-editor{margin-top:14px;padding-top:12px;border-top:1px dashed #dce5f0}
+.cc-steps-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:#4d6380}
+.cc-steps-list{display:flex;flex-wrap:wrap;gap:8px}
+.cc-step-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d5e1ee;border-radius:6px;background:#fff;font-size:12px}
+.cc-step-chip input{width:68px;padding:5px 7px}
+.cc-step-chip .icon-button{padding:2px 6px;min-height:auto}
+.cc-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.cc-kpi{border:1px solid #e3ebf3;border-radius:8px;padding:14px 16px;background:#f9fbfd}
+.cc-kpi small{display:block;font-size:11px;color:#6d7f96}
+.cc-kpi strong{display:block;font-size:21px;color:#172b4d;margin:5px 0 3px;font-variant-numeric:tabular-nums}
+.cc-kpi span{font-size:11px;color:#73849b}
+.cc-kpi-accent{background:#eef5ff;border-color:#cfe1ff}
+.cc-kpi-accent strong{color:#124aa8}
+.cc-kpi-good{background:#eef8f2;border-color:#cde9d8}
+.cc-kpi-good strong{color:#166534}
+.cc-kpi-danger{background:#fef2f2;border-color:#fecaca}
+.cc-kpi-danger strong{color:#b91c1c}
+.cc-bar-box{border:1px solid #e3ebf3;border-radius:8px;padding:14px;margin-bottom:18px;background:#fff}
+.cc-bar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:#1d3554}
+.cc-bar-svg{display:block;width:100%;height:18px;border-radius:6px;background:#e9eef5}
+.cc-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:#4d6380}
+.cc-legend>span{display:inline-flex;align-items:center;gap:6px}
+.cc-dot{display:inline-block;width:9px;height:9px;border-radius:2px}
+.cc-dot-dispatch{background:#0ea5e9}
+.cc-dot-regional{background:#8b5cf6}
+.cc-dot-direct-rank{background:#f59e0b}
+.cc-dot-network-step{background:#10b981}
+.cc-dot-network-affiliate{background:#059669}
+.cc-dot-remaining-net{background:#183253}
+.cc-breakdown-table th,.cc-breakdown-table td{font-size:12px}
+.cc-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-row-muted{color:#6d7f96;background:#fafbfd}
+.cc-total-row td{background:#f1f5fb;border-top:2px solid #cbd7e6}
+.cc-remaining-row td{background:#eef8f2;color:#14532d}
+.cc-sub-panels{display:grid;grid-template-columns:1fr;gap:16px;margin:18px 0}
+.cc-sub-card{border:1px solid #e5ecf4;border-radius:8px;padding:16px;background:#fff;margin-top:16px}
+.cc-sub-card h3{margin:0 0 6px;font-size:14px;color:#1d3554}
+.cc-sub-card>p{margin:0 0 12px;font-size:12px}
+.cc-sheet-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;margin-bottom:14px}
+.cc-sheet-note{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:6px;background:#eef5ff;border:1px solid #d5e4fb;font-size:12px;color:#274772}
+.cc-excel-wrap{max-height:70vh;overflow:auto;border:1px solid #cbd7e6;border-radius:6px;background:#fff}
+.cc-excel-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+.cc-excel-table th,.cc-excel-table td{border-right:1px solid #dce4ef;border-bottom:1px solid #dce4ef;padding:6px 8px;vertical-align:middle}
+.cc-excel-table thead th{position:sticky;top:0;z-index:3;background:#102644;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;text-align:left}
+.cc-excel-table thead th.cc-sticky-col{z-index:4;left:0}
+.cc-excel-table tbody td.cc-sticky-col,.cc-excel-table tfoot td.cc-sticky-col{position:sticky;left:0;z-index:2;background:#fff;border-right:2px solid #b8c7db}
+.cc-excel-table tbody tr:nth-child(even) td{background:#f8fafd}
+.cc-excel-table tbody tr:nth-child(even) td.cc-sticky-col{background:#f8fafd}
+.cc-excel-table tbody tr.cc-row-edited td{background:#fffbeb}
+.cc-excel-table tbody tr.cc-row-edited td.cc-sticky-col{background:#fffbeb}
+.cc-excel-product{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:200px;max-width:260px}
+.cc-excel-product strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-cell-edit{padding:3px 4px!important;background:#f4f8ff!important}
+.cc-cell-edit input{width:76px;min-width:64px;padding:4px 6px;border:1px solid #c5d4e8;border-radius:4px;font-size:12px;text-align:right;font-variant-numeric:tabular-nums;background:#fff}
+.cc-cell-edit input:focus{outline:2px solid #185ed9;border-color:#185ed9}
+.cc-cell-check{text-align:center}
+.cc-cell-check input{width:16px;height:16px;accent-color:#185ed9}
+.cc-cell-bold{font-weight:600}
+.cc-cell-highlight{background:#edf4ff!important;color:#0f459f;font-weight:700}
+.cc-cell-good{background:#edf9f1!important;color:#166534;font-weight:700}
+.cc-cell-danger{background:#fef2f2!important;color:#b91c1c;font-weight:700}
+.cc-open-calc{padding:4px 8px;font-size:11px;white-space:nowrap}
+.cc-excel-total-row td{position:sticky;bottom:0;z-index:3;background:#e8eff8!important;border-top:2px solid #9ab0cc;font-weight:600;color:#102644}
+.cc-excel-total-row td.cc-sticky-col{z-index:4}
+@media(max-width:1100px){.cc-top-controls{grid-template-columns:1fr 1fr}.cc-workspace-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.cc-top-controls,.cc-kpi-grid{grid-template-columns:1fr}}

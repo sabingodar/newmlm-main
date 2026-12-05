@@ -8,7 +8,7 @@ export const permissionGroups=[
  ['deposits','Deposits',['view','manage']],['withdrawals','Withdrawals',['view','manage']],['pins','PINs',['view','manage']],
  ['leads','CRM leads',['view','manage']],['tickets','Support tickets',['view','manage']],['settings','Brand & CMS',['view','manage']],
  ['benefits','Coupons & rewards',['manage']],['categories','Product categories',['manage']],['media','Upload photos/video',['manage']],
- ['payment-settings','Payment settings',['view','manage']],['reward-settings','Reward settings',['view','manage']],['commission-settings','Commission settings',['view','manage']],['commissions','Dispatch commissions',['view','request','manage']],['inventory','Dispatch stock',['view','transfer','receive','dispatch','adjust']],['reports','Activity reports',['view']],['archive','Source archive',['view']],['import','Import source data',['manage']]
+ ['payment-settings','Payment settings',['view','manage']],['reward-settings','Reward settings',['view','manage']],['commission-settings','Commission settings',['view','manage']],['commission-calculation','Commission calculation',['view']],['commissions','Dispatch commissions',['view','request','manage']],['inventory','Dispatch stock',['view','transfer','receive','dispatch','adjust']],['reports','Activity reports',['view']],['archive','Source archive',['view']],['import','Import source data',['manage']]
 ];
 export const permissionKeys=permissionGroups.flatMap(([key,,actions])=>actions.map(a=>key+'.'+a));
 export const defaultRolePermissions={
