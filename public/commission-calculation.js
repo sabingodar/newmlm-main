@@ -484,7 +484,8 @@
       companyPhone: brandInit.phone || '',
       companyEmail: brandInit.email || '',
       companyAddress: brandInit.address || '',
-      showAllProducts: true
+      showAllProducts: true,
+      productSort: 'id-asc'
     };
 
     function renderShell() {
@@ -1206,7 +1207,7 @@
           if (sheetStatus && p.status !== sheetStatus) return false;
           if (q && !(p.name || '').toLowerCase().includes(q) && !(p.category || '').toLowerCase().includes(q) && String(p.id) !== q) return false;
           return true;
-        });
+        }).sort((a, b) => Number(a.id) - Number(b.id));
       }
 
       container.innerHTML = `
@@ -1665,6 +1666,15 @@
             <label class="cc-prop-wide">Additional Terms / Notes
               <textarea data-prop="customNotes" rows="2" maxlength="1000">${esc(proposalState.customNotes)}</textarea>
             </label>
+            <label>Product List Order
+              <select data-prop-select="productSort">
+                <option value="id-asc" ${proposalState.productSort === 'id-asc' ? 'selected' : ''}>1 → Last (Small to Large ID)</option>
+                <option value="price-asc" ${proposalState.productSort === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
+                <option value="rate-asc" ${proposalState.productSort === 'rate-asc' ? 'selected' : ''}>Commission: Low to High</option>
+                <option value="name-asc" ${proposalState.productSort === 'name-asc' ? 'selected' : ''}>Name: A → Z</option>
+                <option value="id-desc" ${proposalState.productSort === 'id-desc' ? 'selected' : ''}>Latest Added First</option>
+              </select>
+            </label>
             <label class="toggle-field cc-inline-toggle">
               <input type="checkbox" role="switch" data-prop-check="showAllProducts" ${proposalState.showAllProducts ? 'checked' : ''}>
               <span>Show all catalog products in schedule</span>
@@ -1692,7 +1702,14 @@
           { name: 'Growth Plan', mult: 2 },
           { name: 'Scale Plan', mult: 4 }
         ];
-        const scheduleProducts = proposalState.showAllProducts ? allProducts : allProducts.slice(0, 12);
+        const sortedProducts = [...allProducts].sort((a, b) => {
+          if (proposalState.productSort === 'price-asc') return Number(a.price || 0) - Number(b.price || 0) || Number(a.id) - Number(b.id);
+          if (proposalState.productSort === 'rate-asc') return roleCommissionForProduct(a, pt.key) - roleCommissionForProduct(b, pt.key) || Number(a.id) - Number(b.id);
+          if (proposalState.productSort === 'name-asc') return String(a.name || '').localeCompare(String(b.name || '')) || Number(a.id) - Number(b.id);
+          if (proposalState.productSort === 'id-desc') return Number(b.id) - Number(a.id);
+          return Number(a.id) - Number(b.id);
+        });
+        const scheduleProducts = proposalState.showAllProducts ? sortedProducts : sortedProducts.slice(0, 12);
 
         const doc = container.querySelector('#cc-proposal-doc');
         doc.innerHTML = `
@@ -1827,10 +1844,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  ${scheduleProducts.map(p => {
+                  ${scheduleProducts.map((p, idx) => {
                     const rate = roleCommissionForProduct(p, pt.key);
                     return `<tr>
-                      <td class="muted">${p.id}</td>
+                      <td class="muted">${idx + 1}</td>
                       <td><strong>${esc(p.name)}</strong></td>
                       <td>${esc(p.category || '—')}</td>
                       <td class="cc-num">${formatRs(p.price)}</td>
@@ -1945,6 +1962,14 @@
         const key = el.dataset.propCheck;
         el.addEventListener('change', () => {
           proposalState[key] = el.checked;
+          drawDocument();
+        });
+      });
+
+      container.querySelectorAll('[data-prop-select]').forEach(el => {
+        const key = el.dataset.propSelect;
+        el.addEventListener('change', () => {
+          proposalState[key] = el.value;
           drawDocument();
         });
       });
