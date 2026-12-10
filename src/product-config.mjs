@@ -8,7 +8,7 @@ export async function commissions(client,input){
  const dispatchCommission=money(input.dispatchCommission??0,'dispatch center commission');
  if(!Array.isArray(input.rankCommissions)||input.rankCommissions.length>100)fail('Invalid rank commissions');
  const seen=new Set(),rankCommissions=[];
- for(const row of input.rankCommissions){const rankId=Number(row.rankId);if(!Number.isSafeInteger(rankId)||rankId<1||seen.has(rankId))fail('Invalid or duplicate commission rank');seen.add(rankId);const rank=(await client.query("SELECT id FROM records WHERE kind='affiliates' AND id=$1",[rankId])).rows[0];if(!rank)fail('Commission rank does not exist');rankCommissions.push({rankId,amount:money(row.amount,'rank commission')});}
+ for(const row of input.rankCommissions){const rankId=Number(row.rankId);if(!Number.isSafeInteger(rankId)||rankId<1||seen.has(rankId))fail('Invalid or duplicate commission rank');seen.add(rankId);const rank=(await client.query("SELECT id FROM records WHERE kind='affiliates' AND id=$1 AND data->>'deletedAt' IS NULL",[rankId])).rows[0];if(!rank)fail('Commission rank does not exist');rankCommissions.push({rankId,amount:money(row.amount,'rank commission')});}
  if(input.regionalCommissions!==undefined&&(!input.regionalCommissions||typeof input.regionalCommissions!=='object'||Array.isArray(input.regionalCommissions)))fail('Invalid regional commissions');
  const regionalCommissions={};for(const key of ['country','province','district','city'])regionalCommissions[key]=money(input.regionalCommissions?.[key]??0,key+' coordinator/franchise commission');
  return {dispatchCommission,rankCommissions:rankCommissions.sort((a,b)=>a.rankId-b.rankId),regionalCommissions};

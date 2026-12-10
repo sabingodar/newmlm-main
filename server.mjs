@@ -164,7 +164,7 @@ const server=http.createServer(async(req,res)=>{
         if(path==='/api/member/login'&&req.method==='POST'){const token=await memberAuth.login(await body(req),req.socket.remoteAddress,req.headers['user-agent']);return json(res,200,{ok:true},{'Set-Cookie':`member_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${production?'; Secure':''}`});}
         const member=await memberAuth.session(req.headers.cookie);
         if(path==='/api/member/logout'&&req.method==='POST'){await db.query('DELETE FROM member_sessions WHERE token=$1',[member.token]);return json(res,200,{ok:true},{'Set-Cookie':'member_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});}
-        if(path==='/api/member/session'&&req.method==='GET')return json(res,200,{id:Number(member.user_id),name:member.data.name,memberId:member.data.memberId,username:member.data.username||member.data.legacyUsername,coordinatorAssignments:await regions.assignments(member.user_id),permissions:member.permissions,mustChangePassword:member.must_change_password,branding:await publicSettings()});
+        if(path==='/api/member/session'&&req.method==='GET')return json(res,200,{id:Number(member.user_id),name:member.data.name,memberId:member.data.memberId,username:member.data.username||member.data.legacyUsername,photoUrl:member.data.photoUrl||'',coordinatorAssignments:await regions.assignments(member.user_id),permissions:member.permissions,mustChangePassword:member.must_change_password,branding:await publicSettings()});
         if(path==='/api/member/password'&&req.method==='POST'){
           if(!member.must_change_password)requireMemberMenu(member,'password');
           return json(res,200,await memberAuth.changePassword(member,await body(req)));
@@ -178,6 +178,31 @@ const server=http.createServer(async(req,res)=>{
           requireMemberMenu(member,'profile');
           const input=await body(req),location=locationOf(input.location);
           await db.transaction(async c=>{const row=(await c.query("SELECT * FROM records WHERE id=$1 AND kind='users' FOR UPDATE",[member.user_id])).rows[0];if(input.version!==row.version)fail('Profile changed. Refresh before saving.',409);await c.query('UPDATE records SET data=$1,version=version+1,updated_at=now() WHERE id=$2',[{...row.data,location,country:'NP'},member.user_id]);await persistLocation(c,member.user_id,location);await c.query("INSERT INTO audit(action,kind,record_id,details) VALUES('Member updated regional address','users',$1,$2)",[member.user_id,{location}]);});return json(res,200,{ok:true});
+        }
+        if(path==='/api/member/photo'){
+          requireMemberMenu(member,'profile');
+          if(req.method==='POST'){
+            const input=await body(req),image=decodeImage(input),assetId=randomUUID();
+            return json(res,201,await db.transaction(async c=>{
+              const row=(await c.query("SELECT * FROM records WHERE id=$1 AND kind='users' FOR UPDATE",[member.user_id])).rows[0];
+              if(!row||row.data.deletedAt)fail('Member not found',404);
+              await c.query('INSERT INTO media_assets(id,name,mime_type,content) VALUES($1,$2,$3,$4)',[assetId,basename(String(input.name||'profile')).slice(0,200),image.mime,image.content]);
+              const photoUrl='/assets/'+assetId;
+              const saved=(await c.query('UPDATE records SET data=$1,version=version+1,updated_at=now() WHERE id=$2 RETURNING version',[{...row.data,photoUrl},member.user_id])).rows[0];
+              await c.query("INSERT INTO audit(action,kind,record_id,details) VALUES('Member updated profile photo','users',$1,$2)",[member.user_id,{photoUrl}]);
+              return {photoUrl,version:saved.version};
+            }));
+          }
+          if(req.method==='DELETE'){
+            return json(res,200,await db.transaction(async c=>{
+              const row=(await c.query("SELECT * FROM records WHERE id=$1 AND kind='users' FOR UPDATE",[member.user_id])).rows[0];
+              if(!row||row.data.deletedAt)fail('Member not found',404);
+              const saved=(await c.query('UPDATE records SET data=$1,version=version+1,updated_at=now() WHERE id=$2 RETURNING version',[{...row.data,photoUrl:''},member.user_id])).rows[0];
+              await c.query("INSERT INTO audit(action,kind,record_id,details) VALUES('Member removed profile photo','users',$1,$2)",[member.user_id,{}]);
+              return {photoUrl:'',version:saved.version};
+            }));
+          }
+          fail('Method not allowed',405);
         }
         if(path==='/api/member/tree'&&req.method==='GET'){
           const registration=url.searchParams.get('view')==='registration';
@@ -224,7 +249,7 @@ const server=http.createServer(async(req,res)=>{
         if(resource==='ledger'){const [account,items,total]=await Promise.all([db.query('SELECT opening_balance,balance FROM member_accounts WHERE user_id=$1',[member.user_id]),db.query('SELECT * FROM member_ledger WHERE user_id=$1 ORDER BY id DESC LIMIT 20',[member.user_id]),db.query('SELECT count(*) FROM member_ledger WHERE user_id=$1',[member.user_id])]);return json(res,200,{account:account.rows[0],items:items.rows,total:Number(total.rows[0].count)});}
         if(resource==='notifications')return json(res,200,(await db.query('SELECT id,title,message,created_at FROM member_notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 30',[member.user_id])).rows);
         const detail=await members.detail(member.user_id);
-        if(resource==='profile')return json(res,200,{user:{id:detail.user.id,memberId:detail.user.memberId,name:detail.user.name,username:detail.user.username,email:detail.user.email,phone:detail.user.phone,status:detail.user.status,version:detail.user.version,location:detail.user.location},profile:{address:detail.profile.address,city:detail.profile.city,state:detail.profile.state,postalCode:detail.profile.postal_code,country:detail.profile.country,emailVerified:detail.profile.email_verified,mobileVerified:detail.profile.mobile_verified,kycStatus:detail.profile.kyc_status},rank:detail.rank,totals:detail.totals,localReferrals:detail.localReferrals,importedReferrals:detail.importedReferrals,recordedMetrics:detail.user.recordedMetrics||null});
+        if(resource==='profile')return json(res,200,{user:{id:detail.user.id,memberId:detail.user.memberId,name:detail.user.name,username:detail.user.username,email:detail.user.email,phone:detail.user.phone,photoUrl:detail.user.photoUrl||'',status:detail.user.status,version:detail.user.version,location:detail.user.location,created:detail.user.created,legacyJoinedAt:detail.user.legacyJoinedAt||''},profile:{address:detail.profile.address,city:detail.profile.city,state:detail.profile.state,postalCode:detail.profile.postal_code,country:detail.profile.country,emailVerified:detail.profile.email_verified,mobileVerified:detail.profile.mobile_verified,kycStatus:detail.profile.kyc_status},rank:detail.rank,totals:detail.totals,localReferrals:detail.localReferrals,importedReferrals:detail.importedReferrals,recordedMetrics:detail.user.recordedMetrics||null});
         fail('Not found',404);
       }
       const actor=await permissionsFor(db,await auth.principal(req.headers.cookie)),token=actor.token;
@@ -403,6 +428,7 @@ const server=http.createServer(async(req,res)=>{
       if(match) {
         const [,kind,id]=match;if(!schemas[kind])fail('Unknown module',404);
         if(req.method==='GET')return json(res,200,await repository.list(kind,Object.fromEntries(url.searchParams),centerScope(actor)));
+        if(req.method==='DELETE'){if(kind==='affiliates'&&id)return json(res,200,await repository.removeAffiliate(id,await body(req),actor));fail('Method not allowed',405);}
         if(!['POST','PUT'].includes(req.method))fail('Method not allowed',405);
         if((req.method==='PUT'&&!id)||(req.method==='POST'&&id))fail('Invalid record URL');
         const input=await body(req);const saved=kind==='centers'?await centerManagement.save(actor,id,input):await repository.save(kind,id,input,{...centerScope(actor),actor:actor.username,dispatchOnly:kind==='orders'&&!can(actor,'orders.manage')});return json(res,id?200:201,saved);

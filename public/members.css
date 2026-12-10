@@ -20,3 +20,55 @@
 .shop-wholesale-discounts{margin:12px 0;padding:10px 12px;border:1px solid var(--border,#dce5db);border-radius:8px;font-size:12px}
 .shop-wholesale-discounts ul{margin:6px 0;padding-left:16px;line-height:1.65}
 .shop-wholesale-discounts [data-wholesale-preview]{margin:6px 0 0;font-weight:600}
+
+/* Member Profile Photo & Executive Affiliate Card */
+.member-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.member-photo-box{display:flex;align-items:center;gap:20px;padding:20px 24px;border-bottom:1px solid #edf0f5;background:#f9fbfd;flex-wrap:wrap}
+.member-photo-preview{width:88px;height:88px;border-radius:18px;background:#e4eefb;border:2px solid #c7daf5;color:#285899;display:grid;place-items:center;font-size:30px;font-weight:700;overflow:hidden;flex-shrink:0}
+.member-photo-controls{flex:1;min-width:220px}
+.member-photo-controls h3{margin:0 0 6px;font-size:15px;color:#172b4d}
+.member-photo-controls>p{margin:0 0 12px;font-size:12px;color:#62758f;line-height:1.55}
+.member-photo-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.member-photo-upload-btn{position:relative;overflow:hidden;cursor:pointer}
+.member-photo-upload-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.affiliate-card{max-width:640px;background:linear-gradient(140deg,#0f2440 0%,#183b69 58%,#164f47 100%);color:#fff;border-radius:18px;padding:28px 30px;box-shadow:0 18px 48px #10264429;border:1px solid #ffffff1c;position:relative;overflow:hidden}
+.affiliate-card-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid #ffffff20;margin-bottom:22px;flex-wrap:wrap}
+.affiliate-card-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.affiliate-card-brand .brand-image{background:#fff;padding:7px 10px;border-radius:8px;width:auto;max-width:130px;max-height:46px;object-fit:contain;margin:0}
+.affiliate-card-brand strong{display:block;font-size:15px;color:#fff;line-height:1.25}
+.affiliate-card-brand span{display:block;font-size:10px;color:#b8d0ee;margin-top:2px}
+.affiliate-card-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.affiliate-card-pill{font-size:9px;font-weight:700;letter-spacing:1.3px;padding:5px 10px;border-radius:20px;background:#ffffff17;border:1px solid #ffffff2e;color:#c7e7d8}
+.affiliate-card-body{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+.affiliate-card-photo{width:112px;height:126px;border-radius:14px;background:linear-gradient(160deg,#234a7b,#1a6b59);border:2px solid #9bd8bc80;box-shadow:0 8px 22px #09172a45;overflow:hidden;display:grid;place-items:center;flex-shrink:0}
+.affiliate-card-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.affiliate-card-photo span{font-size:38px;font-weight:700;color:#e3f1ff}
+.affiliate-card-identity{min-width:0;flex:1}
+.affiliate-card-identity .eyebrow{color:#9fd0bc;font-size:9px;letter-spacing:1.6px;margin-bottom:6px}
+.affiliate-card-identity h2{font:26px/1.2 Georgia,'Times New Roman',serif;color:#fff;margin:0 0 10px;overflow-wrap:anywhere}
+.affiliate-card-ids{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.affiliate-card-ids strong{font-size:14px;color:#a9ecc8;background:#ffffff12;border:1px solid #ffffff24;padding:4px 10px;border-radius:6px;letter-spacing:.4px}
+.affiliate-card-ids span{font-size:13px;color:#c7dcf7}
+.affiliate-card-rank{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:#ffffff14;border:1px solid #ffffff24;font-size:12px}
+.affiliate-card-rank span{color:#a8c1e0;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.affiliate-card-rank b{color:#ffe08a;font-weight:700}
+.affiliate-card-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 16px;margin:0 0 16px;border-radius:10px;background:#09182c4d;border:1px solid #ffffff1a}
+.affiliate-card-meta dt{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#93b0d6;margin-bottom:4px}
+.affiliate-card-meta dd{margin:0;font-size:12px;color:#f1f6ff;font-weight:600;overflow-wrap:anywhere}
+.affiliate-card-tip{margin:0 0 14px;padding:9px 12px;border-radius:8px;background:#ffffff12;border:1px dashed #ffffff33;font-size:11px;color:#dce9fa}
+.affiliate-card-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #ffffff20;padding-top:14px}
+.affiliate-card-foot small{border:0;padding:0;margin:0;color:#9bb6d8;font-size:10px;line-height:1.45;max-width:65%}
+.affiliate-card-foot span{font-size:10px;color:#c4daef}
+@media(max-width:640px){.affiliate-card{padding:20px}.affiliate-card-body{flex-direction:column;align-items:flex-start}.affiliate-card-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.affiliate-card-foot small{max-width:100%}}
+@media print{
+  body.member-print-card{background:#fff!important}
+  body.member-print-card .member-shell>aside,
+  body.member-print-card .member-shell>.main-wrap>header,
+  body.member-print-card .page-heading,
+  body.member-print-card .preview-notice,
+  body.member-print-card .affiliate-card-tip,
+  body.member-print-card .member-shell>.main-wrap>.app-footer{display:none!important}
+  body.member-print-card .main-wrap{margin-left:0!important}
+  body.member-print-card #member-main{padding:12mm!important}
+  body.member-print-card .affiliate-card{box-shadow:none!important;margin:0 auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
