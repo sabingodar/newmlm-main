@@ -268,3 +268,21 @@ form label[hidden],form [data-bank-payment][hidden]{display:none!important}.chec
   body.cc-print-proposal .cc-doc-footer,
   body.cc-print-proposal tr{break-inside:avoid}
 }
+
+/* Admin KYC Column, Badges & Review Dialog */
+.user-kyc-cell{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.user-kyc-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;background:#eef2f7;color:#5a6e87}
+.user-kyc-pill.approved{background:#e7f6ec;color:#166534}
+.user-kyc-pill.pending{background:#fef3c7;color:#92400e}
+.user-kyc-pill.rejected{background:#fee2e2;color:#b91c1c}
+.user-kyc-sub{font-size:10px;color:#6c7f98;white-space:nowrap}
+.user-kyc-btn{padding:6px 10px!important;font-size:11px!important}
+.user-kyc-btn.is-pending{background:#fff8e6;border-color:#f0c36d;color:#8a5200;font-weight:600}
+.admin-kyc-dialog{width:min(740px,95vw);max-width:740px}
+.admin-kyc-body{display:flex;flex-direction:column;gap:14px}
+.admin-kyc-doc-section h3{margin:0 0 10px;font-size:14px;color:#1d3554}
+.admin-kyc-docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:12px}
+.admin-kyc-doc-card,.admin-kyc-thumb{margin:0;border:1px solid #dce5f0;border-radius:8px;padding:10px;background:#f8fafd;display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.admin-kyc-doc-card figcaption,.admin-kyc-thumb span{font-size:11px;font-weight:600;color:#47607e}
+.admin-kyc-doc-card img,.admin-kyc-thumb img{width:100%;max-height:240px;object-fit:contain;border-radius:6px;background:#edf2f7;display:block}
+.admin-member-kyc-panel .actions{margin-top:14px}

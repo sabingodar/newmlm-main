@@ -50,7 +50,7 @@ async function start(){
  }catch(error){if(previewId)root.innerHTML=`<div class="empty"><h2>Member preview unavailable</h2><p>${escapeHtml(error.message)}</p><a class="button" href="/admin">Sign in as administrator</a></div>`;else if(error.status===401)login();else root.innerHTML=`<div class="empty">${escapeHtml(error.message)} <a href="/member">Try again</a></div>`;}
 }
 async function resource(key,page=1,menu){
- if(preview){if(['orders','deposits','withdrawals'].includes(key))return page===1?preview[key]:call('users/'+preview.user.id+'/'+key+'?page='+page);if(key==='ledger')return {account:preview.account,items:preview.ledger,total:preview.totals.transactions};if(key==='notifications')return preview.notifications;if(key==='profile')return {user:preview.user,profile:{address:preview.profile.address,city:preview.profile.city,state:preview.profile.state,postalCode:preview.profile.postal_code,country:preview.profile.country,emailVerified:preview.profile.email_verified,mobileVerified:preview.profile.mobile_verified,kycStatus:preview.profile.kyc_status},rank:preview.rank,totals:preview.totals,localReferrals:preview.localReferrals,importedReferrals:preview.importedReferrals,recordedMetrics:preview.user.recordedMetrics};}
+ if(preview){if(['orders','deposits','withdrawals'].includes(key))return page===1?preview[key]:call('users/'+preview.user.id+'/'+key+'?page='+page);if(key==='ledger')return {account:preview.account,items:preview.ledger,total:preview.totals.transactions};if(key==='notifications')return preview.notifications;if(key==='profile')return {user:preview.user,profile:{address:preview.profile.address,city:preview.profile.city,state:preview.profile.state,postalCode:preview.profile.postal_code,country:preview.profile.country,emailVerified:preview.profile.email_verified,mobileVerified:preview.profile.mobile_verified,kycStatus:preview.profile.kyc_status},kyc:preview.kyc,rank:preview.rank,totals:preview.totals,localReferrals:preview.localReferrals,importedReferrals:preview.importedReferrals,recordedMetrics:preview.user.recordedMetrics};}
  return call('member/'+key+'?page='+page+(menu?'&menu='+encodeURIComponent(menu):''));
 }
 function table(items,columns){return `<div class="table-scroll"><table><thead><tr>${columns.map(([,title])=>`<th>${title}</th>`).join('')}</tr></thead><tbody>${items.length?items.map(row=>`<tr>${columns.map(([key])=>`<td>${['amount','balance_after'].includes(key)?formatMoney(row[key]):escapeHtml(row[key]??'—')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${columns.length}"><div class="empty">No records to show.</div></td></tr>`}</tbody></table></div>`;}
@@ -78,6 +78,57 @@ async function renderMemberWorkspacePage(page){
   const permitted=menuEnabled;
   const [profile,ledger,orders]=await Promise.all([resource('profile',1,page),['dashboard','reports','detailed'].includes(page)&&permitted('ledger')?resource('ledger'):null,['dashboard','reports','detailed'].includes(page)&&permitted('orders')?resource('orders'):{items:[],total:0}]);
   if(version!==navigationVersion)return;
+  if(page==='kyc'){
+    if(!profile)throw Error('Profile menu is required for KYC Verification');
+    const kyc=previewId?(profile.kyc||{user:profile.user,status:profile.profile?.kycStatus==='Verified'?'Approved':(profile.profile?.kycStatus||'Not Submitted'),submission:null,documents:[],defaults:{email:profile.user?.email||'',phone:profile.user?.phone||'',country:profile.profile?.country||'Nepal'}}):await call('member/kyc');
+    if(version!==navigationVersion)return;
+    const status=kyc.status||'Not Submitted',sub=kyc.submission,docs=kyc.documents||[],defs=kyc.defaults||{},badgeCls=status==='Approved'?'good':status==='Rejected'?'bad':status==='Pending'?'pending':'';
+    const assetUrl=id=>previewId?`/api/users/${profile.user.id}/kyc/asset/${id}`:`/api/member/kyc/asset/${id}`;
+    const frontDoc=docs.find(d=>d.slot==='front'),backDoc=docs.find(d=>d.slot==='back');
+    const idTypeLabel=t=>({CTZ:'CTZ (Citizenship)',Licence:'Licence (Driving Licence)',Passport:'Passport',NID:'NID (National ID)'}[t]||t||'—');
+    content.innerHTML=`<div class="page-heading"><div><span class="eyebrow">MEMBER VERIFICATION</span><h1>KYC Verification</h1></div><span class="badge ${badgeCls}">${escapeHtml(status)}</span></div>
+      ${status==='Approved'?`<section class="member-kyc-banner is-approved"><strong>KYC Approved</strong><p>${escapeHtml(sub?.adminMessage||'Your identity verification has been reviewed and approved.')}</p></section>`:''}
+      ${status==='Rejected'?`<section class="member-kyc-banner is-rejected"><strong>KYC Rejected — Re-upload Required</strong><p>${escapeHtml(sub?.adminMessage||'Please review your details and upload clear ID documents.')}</p></section>`:''}
+      ${status==='Pending'?`<section class="member-kyc-banner is-pending"><strong>KYC Pending Review</strong><p>Your KYC document has been submitted and is awaiting administrator review.</p></section>`:''}
+      <section class="panel"><div class="section-head"><h2>${status==='Approved'?'Verified KYC Details':'Submit / Update KYC'}</h2><span class="badge ${badgeCls}">${escapeHtml(status)}</span></div>
+      ${(status==='Approved'||previewId)?`<dl class="member-profile-list">${[['Member Name',kyc.user?.name||profile.user.name],['Email',sub?.email||defs.email||'—'],['Mobile',sub?.phone||defs.phone||'—'],['Country',sub?.country||defs.country||'—'],['ID Type',idTypeLabel(sub?.idType)],['ID Number',sub?.idNumber||'—'],['Status',status],...(sub?.adminMessage?[['Admin Message',sub.adminMessage]]:[])].map(([k,v])=>`<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>`:`
+      <form id="member-kyc-form" class="member-form">
+        <div class="form-grid">
+          <label>Member Name <small>(Managed by Admin only)</small><input type="text" value="${escapeHtml(kyc.user?.name||profile.user.name)}" readonly></label>
+          <label>Email<input name="email" type="email" required maxlength="254" value="${escapeHtml(sub?.email||defs.email||'')}"></label>
+          <label>Mobile<input name="phone" type="tel" required maxlength="40" value="${escapeHtml(sub?.phone||defs.phone||'')}"></label>
+          <label>Country<input name="country" type="text" required maxlength="100" value="${escapeHtml(sub?.country||defs.country||'Nepal')}"></label>
+          <label>ID Type<select name="idType" required>${[['CTZ','CTZ (Citizenship)'],['Licence','Licence (Driving Licence)'],['Passport','Passport'],['NID','NID (National ID)']].map(([v,lbl])=>`<option value="${v}" ${(sub?.idType||'CTZ')===v?'selected':''}>${lbl}</option>`).join('')}</select></label>
+          <label>ID Number<input name="idNumber" type="text" required maxlength="100" value="${escapeHtml(sub?.idNumber||'')}" placeholder="Enter your ID number"></label>
+          <label>Upload ID (Front / Main · max 2 MB)<input type="file" name="frontFile" accept="image/jpeg,image/png,image/webp,image/gif" ${frontDoc?'':'required'}></label>
+          <label>Upload ID Back (Optional · max 2 MB)<input type="file" name="backFile" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+        </div>
+        <p class="form-feedback" role="status"></p>
+        <button type="submit" class="primary">${status==='Rejected'?'Re-upload &amp; Submit KYC':status==='Pending'?'Update Pending KYC':'Submit KYC Verification'}</button>
+      </form>`}
+      ${docs.length?`<div class="member-kyc-docs"><h3>Uploaded ID Document${docs.length>1?'s':''}</h3><div class="member-kyc-doc-grid">${[frontDoc,backDoc].filter(Boolean).map(d=>`<figure class="member-kyc-doc-card"><figcaption>${d.slot==='front'?'ID Front / Main Document':'ID Back / Additional Page'}</figcaption><a href="${escapeHtml(assetUrl(d.id))}" target="_blank" rel="noopener"><img src="${escapeHtml(assetUrl(d.id))}" alt="${escapeHtml(d.slot)}"></a><small>${escapeHtml(d.name)}</small></figure>`).join('')}</div></div>`:''}
+      </section>`;
+    const kycForm=content.querySelector('#member-kyc-form');
+    if(kycForm){
+      const readImg=file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,data:String(r.result).split(',')[1]});r.onerror=()=>reject(Error('Cannot read selected file'));r.readAsDataURL(file);});
+      kycForm.onsubmit=async e=>{
+        e.preventDefault();
+        const btn=kycForm.querySelector('[type=submit]'),fb=kycForm.querySelector('.form-feedback');
+        const front=kycForm.elements.frontFile.files?.[0],back=kycForm.elements.backFile.files?.[0];
+        if(front&&front.size>2097152){fb.textContent='Front ID image must be smaller than 2 MB.';return;}
+        if(back&&back.size>2097152){fb.textContent='Back ID image must be smaller than 2 MB.';return;}
+        btn.disabled=true;fb.textContent='Uploading KYC documents…';
+        try{
+          const payload={email:kycForm.elements.email.value,phone:kycForm.elements.phone.value,country:kycForm.elements.country.value,idType:kycForm.elements.idType.value,idNumber:kycForm.elements.idNumber.value};
+          if(front)payload.frontDocument=await readImg(front);
+          if(back)payload.backDocument=await readImg(back);
+          await call('member/kyc','POST',payload);
+          await showPage('kyc');
+        }catch(err){fb.textContent=err.message||'KYC submission failed';btn.disabled=false;}
+      };
+    }
+    return;
+  }
   if(window.memberExtraNavigation.some(([key])=>key===page)){
     if(!profile)throw Error('Profile menu is required for this page');
     content.innerHTML=window.renderMemberPage(page,{profile,ledger,orders,permitted,esc:escapeHtml,money:formatMoney,table});

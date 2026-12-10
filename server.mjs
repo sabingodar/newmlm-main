@@ -44,6 +44,7 @@ import {readHeroVideo,videoRange} from './src/hero-video.mjs';
 import {aboutPage,aboutVersion,publicAbout,validateAbout} from './src/about.mjs';
 import {createRecovery} from './src/password-recovery.mjs';
 import {configuredProduct} from './src/catalog.mjs';
+import {createKyc} from './src/kyc.mjs';
 import {createShopRegistration} from './src/shop-registration.mjs';
 
 const production=process.env.NODE_ENV==='production';
@@ -70,7 +71,7 @@ const categories=createCategories(db);
 const storefront=createStorefront(db);
 const informationPages=createLegalPages(db);
 const productSharing=createProductSharing(db),payments=createPayments(db);
-const rewardSettings=createRewardSettings(db),benefits=createBenefits(db),shopRegister=createShopRegistration(db),recovery=createRecovery(db);
+const rewardSettings=createRewardSettings(db),benefits=createBenefits(db),shopRegister=createShopRegistration(db),recovery=createRecovery(db),kyc=createKyc(db);
 const assets={ '/order-payment-review.js':['order-payment-review.js','text/javascript'], '/crm-leads.js':['crm-leads.js','text/javascript'], '/management-admin.js':['management-admin.js','text/javascript'], '/legal-admin.js':['legal-admin.js','text/javascript'], '/product-sharing.js':['product-sharing.js','text/javascript'], '/storefront-markup.js':['storefront-markup.js','text/javascript'], '/payments.js':['payments.js','text/javascript'],'/payment-settings.js':['payment-settings.js','text/javascript'], '/admin/reward-points/settings':['index.html','text/html; charset=utf-8'], '/reward-settings.js':['reward-settings.js','text/javascript'], '/network-commissions.js':['network-commissions.js','text/javascript'], '/commission-calculation.js':['commission-calculation.js','text/javascript'], '/dispatch-commissions.js':['dispatch-commissions.js','text/javascript'], '/inventory-admin.js':['inventory-admin.js','text/javascript'],'/order-flow.js':['order-flow.js','text/javascript'],'/inventory-print.css':['inventory-print.css','text/css'],'/inventory-print.js':['inventory-print.js','text/javascript'], '/admin-access.js':['admin-access.js','text/javascript'],'/admin-users.js':['admin-users.js','text/javascript'],'/center-management.js':['center-management.js','text/javascript'], '/hero.js':['hero.js','text/javascript'], '/password-tools.js':['password-tools.js','text/javascript'],'/cms-tabs.js':['cms-tabs.js','text/javascript'],'/about.js':['about.js','text/javascript'],'/about-admin.js':['about-admin.js','text/javascript'], '/startup.js':['startup.js','text/javascript'], '/shop-checkout.js':['shop-checkout.js','text/javascript'],'/promotions-admin.js':['promotions-admin.js','text/javascript'], '/delivery.js':['delivery.js','text/javascript'], '/storefront.js':['storefront.js','text/javascript'],'/storefront-admin.js':['storefront-admin.js','text/javascript'],'/storefront.css':['storefront.css','text/css'], '/product-editor.js':['product-editor.js','text/javascript'],'/geography.js':['geography.js','text/javascript'],'/regions.js':['regions.js','text/javascript'],'/app.js':['app.js','text/javascript'],'/dashboard.js':['dashboard.js','text/javascript'],'/cms.js':['cms.js','text/javascript'],'/admin.css':['admin.css','text/css'],'/brand/logo.jpg':['brand/logo.jpg','image/jpeg'],'/style.css':['style.css','text/css'],'/import.js':['import.js','text/javascript'],'/admin/import':['import.html','text/html; charset=utf-8']};
 Object.assign(assets,{'/member-shop.js':['member-shop.js','text/javascript'],'/member-team-list.js':['member-team-list.js','text/javascript'],'/member-tree.js':['member-tree.js','text/javascript'],'/user/binary-tree':['member.html','text/html; charset=utf-8'],'/member-pages.js':['member-pages.js','text/javascript'],'/member-dashboard.js':['member-dashboard.js','text/javascript'],'/users.js':['users.js','text/javascript'],'/members.css':['members.css','text/css'],'/member.js':['member.js','text/javascript'],'/member':['member.html','text/html; charset=utf-8'],'/user/dashboard':['member.html','text/html; charset=utf-8'],'/user/login':['member.html','text/html; charset=utf-8']});
 for(const route of ['/user/left-tree','/user/right-tree','/user/registration','/user/marketplace/discount-panel','/user/marketplace/wholesale-panel','/user/shop/quick-order','/user/shop/products'])assets[route]=['member.html','text/html; charset=utf-8'];
@@ -238,6 +239,19 @@ const server=http.createServer(async(req,res)=>{
           requireMemberMenu(member,'tracking');
           return json(res,200,await commerce.track(member.user_id,url.searchParams.get('reference')));
         }
+        if(path==='/api/member/kyc'){
+          requireMemberMenu(member,'kyc');
+          if(req.method==='GET')return json(res,200,await kyc.getForMember(member.user_id));
+          if(req.method==='POST')return json(res,200,await kyc.submit(member.user_id,await body(req)));
+          fail('Method not allowed',405);
+        }
+        const memberKycAsset=path.match(/^\/api\/member\/kyc\/asset\/([a-f0-9-]{36})$/i);
+        if(memberKycAsset&&req.method==='GET'){
+          requireMemberMenu(member,'kyc');
+          const doc=await kyc.asset(memberKycAsset[1],{userId:member.user_id});
+          res.writeHead(200,{'Content-Type':doc.mime_type,'Content-Length':doc.content.length,'Cache-Control':'private, no-store'});
+          return res.end(doc.content);
+        }
         if(req.method!=='GET')fail('Method not allowed',405);
         const resource=path.split('/').pop();
         if(resource==='profile'){
@@ -249,7 +263,7 @@ const server=http.createServer(async(req,res)=>{
         if(resource==='ledger'){const [account,items,total]=await Promise.all([db.query('SELECT opening_balance,balance FROM member_accounts WHERE user_id=$1',[member.user_id]),db.query('SELECT * FROM member_ledger WHERE user_id=$1 ORDER BY id DESC LIMIT 20',[member.user_id]),db.query('SELECT count(*) FROM member_ledger WHERE user_id=$1',[member.user_id])]);return json(res,200,{account:account.rows[0],items:items.rows,total:Number(total.rows[0].count)});}
         if(resource==='notifications')return json(res,200,(await db.query('SELECT id,title,message,created_at FROM member_notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 30',[member.user_id])).rows);
         const detail=await members.detail(member.user_id);
-        if(resource==='profile')return json(res,200,{user:{id:detail.user.id,memberId:detail.user.memberId,name:detail.user.name,username:detail.user.username,email:detail.user.email,phone:detail.user.phone,photoUrl:detail.user.photoUrl||'',status:detail.user.status,version:detail.user.version,location:detail.user.location,created:detail.user.created,legacyJoinedAt:detail.user.legacyJoinedAt||''},profile:{address:detail.profile.address,city:detail.profile.city,state:detail.profile.state,postalCode:detail.profile.postal_code,country:detail.profile.country,emailVerified:detail.profile.email_verified,mobileVerified:detail.profile.mobile_verified,kycStatus:detail.profile.kyc_status},rank:detail.rank,totals:detail.totals,localReferrals:detail.localReferrals,importedReferrals:detail.importedReferrals,recordedMetrics:detail.user.recordedMetrics||null});
+        if(resource==='profile')return json(res,200,{user:{id:detail.user.id,memberId:detail.user.memberId,name:detail.user.name,username:detail.user.username,email:detail.user.email,phone:detail.user.phone,photoUrl:detail.user.photoUrl||'',status:detail.user.status,version:detail.user.version,location:detail.user.location,created:detail.user.created,legacyJoinedAt:detail.user.legacyJoinedAt||''},profile:{address:detail.profile.address,city:detail.profile.city,state:detail.profile.state,postalCode:detail.profile.postal_code,country:detail.profile.country,emailVerified:detail.profile.email_verified,mobileVerified:detail.profile.mobile_verified,kycStatus:detail.profile.kyc_status},kyc:detail.kyc,rank:detail.rank,totals:detail.totals,localReferrals:detail.localReferrals,importedReferrals:detail.importedReferrals,recordedMetrics:detail.user.recordedMetrics||null});
         fail('Not found',404);
       }
       const actor=await permissionsFor(db,await auth.principal(req.headers.cookie)),token=actor.token;
@@ -294,6 +308,10 @@ const server=http.createServer(async(req,res)=>{
       }
       if(path.startsWith('/api/payment-verification/')&&req.method==='POST'){requirePermission(actor,'orders.manage');if(isCenterManager(actor))fail('Only central administration can verify gateway payments',403);const id=path.split('/').pop();if(!/^[0-9]+$/.test(id))fail('Invalid order');const row=(await db.query("SELECT data FROM records WHERE kind='orders' AND id=$1",[id])).rows[0];if(!row)fail('Order not found',404);return json(res,200,await payments.verifyOrder(row.data.userId,Number(id)));}
       if(/^\/api\/users\/\d+\/sharing$/.test(path)){const id=Number(path.split('/')[3]);requirePermission(actor,...(req.method==='GET'?['users.view','users.manage']:['users.manage']));if(req.method==='GET')return json(res,200,await productSharing.get(id));if(req.method==='POST'){if(isCenterManager(actor))fail('Only central administration can authorize product sharing',403);return json(res,200,await productSharing.save(id,await body(req),actor.username));}fail('Method not allowed',405);}
+      const adminKycAsset=path.match(/^\/api\/users\/(\d+)\/kyc\/asset\/([a-f0-9-]{36})$/i);
+      if(adminKycAsset&&req.method==='GET'){requirePermission(actor,'users.view','users.manage');const doc=await kyc.asset(adminKycAsset[2],{userId:adminKycAsset[1]});res.writeHead(200,{'Content-Type':doc.mime_type,'Content-Length':doc.content.length,'Cache-Control':'private, no-store'});return res.end(doc.content);}
+      const adminKycRoute=path.match(/^\/api\/users\/(\d+)\/kyc$/);
+      if(adminKycRoute){const id=Number(adminKycRoute[1]);if(req.method==='GET'){requirePermission(actor,'users.view','users.manage');return json(res,200,await kyc.getForMember(id));}if(req.method==='POST'){requirePermission(actor,'users.manage');return json(res,200,await kyc.review(id,await body(req),actor.username));}fail('Method not allowed',405);}
       if(path==='/api/payment-settings'){if(req.method==='GET'){requirePermission(actor,'payment-settings.view','payment-settings.manage');return json(res,200,await payments.get());}if(req.method==='PUT'){requirePermission(actor,'payment-settings.manage');return json(res,200,await payments.save(await body(req),actor.username));}fail('Method not allowed',405);}
       if(path==='/api/reward-settings'){if(req.method==='GET'){requirePermission(actor,'reward-settings.view','reward-settings.manage','benefits.manage');return json(res,200,await rewardSettings.get());}if(req.method==='PUT'){requirePermission(actor,'reward-settings.manage','benefits.manage');return json(res,200,await rewardSettings.save(await body(req),actor.username));}fail('Method not allowed',405);}
       if(path==='/api/commission-settings'){if(req.method==='GET'){requirePermission(actor,'commission-settings.view','commission-settings.manage');return json(res,200,await networkCommissions.get());}if(req.method==='PUT'){requirePermission(actor,'commission-settings.manage');if(isCenterManager(actor))fail('Center managers cannot configure network commissions',403);return json(res,200,await networkCommissions.save(await body(req),actor.username));}fail('Method not allowed',405);}

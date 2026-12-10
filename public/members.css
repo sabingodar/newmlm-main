@@ -72,3 +72,22 @@
   body.member-print-card #member-main{padding:12mm!important}
   body.member-print-card .affiliate-card{box-shadow:none!important;margin:0 auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Member KYC Verification */
+.member-kyc-banner{padding:16px 20px;border-radius:10px;margin-bottom:18px;border:1px solid #d5e0ec;background:#f8fafd}
+.member-kyc-banner strong{display:block;font-size:14px;margin-bottom:5px}
+.member-kyc-banner p{margin:0;font-size:12px;line-height:1.6}
+.member-kyc-banner.is-approved{background:#edf9f1;border-color:#bfe4cc;color:#14532d}
+.member-kyc-banner.is-approved p{color:#1d5e37}
+.member-kyc-banner.is-rejected{background:#fef2f2;border-color:#f7c5c5;color:#991b1b}
+.member-kyc-banner.is-rejected p{color:#7f1d1d}
+.member-kyc-banner.is-pending{background:#fffbeb;border-color:#f5df9d;color:#854d0e}
+.member-kyc-banner.is-pending p{color:#78350f}
+.member-kyc-docs{padding:18px 24px 24px;border-top:1px solid #edf0f5}
+.member-kyc-docs h3{margin:0 0 12px;font-size:14px;color:#172b4d}
+.member-kyc-doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,300px));gap:16px}
+.member-kyc-doc-card{margin:0;border:1px solid #dce5f0;border-radius:10px;padding:12px;background:#fbfcfe}
+.member-kyc-doc-card figcaption{font-size:11px;font-weight:600;color:#48607e;margin-bottom:8px}
+.member-kyc-doc-card img{width:100%;max-height:220px;object-fit:contain;border-radius:6px;background:#eef3f9;display:block}
+.member-kyc-doc-card small{display:block;margin-top:8px;font-size:10px;color:#73849b;overflow-wrap:anywhere}
+#member-kyc-form input[readonly]{background:#f1f5fa;color:#526782;cursor:not-allowed}
