@@ -91,3 +91,18 @@
 .member-kyc-doc-card img{width:100%;max-height:220px;object-fit:contain;border-radius:6px;background:#eef3f9;display:block}
 .member-kyc-doc-card small{display:block;margin-top:8px;font-size:10px;color:#73849b;overflow-wrap:anywhere}
 #member-kyc-form input[readonly]{background:#f1f5fa;color:#526782;cursor:not-allowed}
+
+/* Keep member ordering and payment controls usable on narrow touch screens. */
+@media(max-width:650px){
+ .member-shell .main-wrap,.member-shop-layout>section{min-width:0}
+ .member-shop-layout{grid-template-columns:minmax(0,1fr)}
+ .member-shop-layout .shop-cart{position:static;width:100%;max-width:100%}
+ .member-shop-layout input,.checkout-dialog input,.checkout-dialog select,.checkout-dialog textarea{font-size:16px}
+ .checkout-dialog{width:calc(100% - 24px);max-width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:18px}
+ .checkout-dialog .form-grid{grid-template-columns:minmax(0,1fr)}
+ .checkout-dialog .dialog-close{min-width:44px;min-height:44px}
+ .checkout-payment-box{min-width:0;overflow-wrap:anywhere}
+ .checkout-payment-box input[type=file]{max-width:100%;width:100%}
+ .checkout-payment-box button,.shop-cart-body>.primary{min-height:44px;white-space:normal}
+ .quick-order-table input{min-height:44px}
+}

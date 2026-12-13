@@ -12,8 +12,8 @@ window.mountMemberShop=async({content,api,previewId,channel,session,isCurrent,na
  try{data=await api((previewId?'users/'+previewId+'/shop':'member/shop')+'?channel='+channel);if(!isCurrent())return;try{const saved=JSON.parse(sessionStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))for(const [id,quantity] of saved){const p=data.items.find(p=>p.id===Number(id));if(p&&Number.isInteger(quantity)&&quantity>=p.minimumQuantity&&quantity<=Math.min(p.stock,10000))cart.set(p.id,quantity);}}catch{}render();}
  catch(e){if(isCurrent())content.innerHTML=`<section class="panel empty"><h2>${titles[channel]}</h2><p>${esc(e.message)}</p><button class="button" id="retry-shop">Try again</button></section>`;content.querySelector('#retry-shop')?.addEventListener('click',()=>navigate({retail:'products',discount:'discount',wholesale:'wholesale',quick:'quick'}[channel]));}
  function persist(){try{sessionStorage.setItem(storageKey,JSON.stringify([...cart]));}catch{}}
- const slabFor=(p,quantity)=>Number.isInteger(quantity)?p.wholesaleSlabs?.find(s=>quantity>=s.fromQty&&quantity<=s.toQty):undefined;
- const unitPrice=(p,quantity)=>slabFor(p,quantity)?.unitPrice??p.price;
+ function slabFor(p,quantity){return Number.isInteger(quantity)?p.wholesaleSlabs?.find(s=>quantity>=s.fromQty&&quantity<=s.toQty):undefined;}
+ function unitPrice(p,quantity){return slabFor(p,quantity)?.unitPrice??p.price;}
  function wholesaleDiscounts(p) {
   if(!p.wholesaleSlabs?.length)return '';
   return `<div class="shop-wholesale-discounts"><strong>Quantity discounts</strong><ul>${p.wholesaleSlabs.map(s=>`<li>${s.fromQty}–${s.toQty} units · ${s.discountPercent}% off · ${money(s.unitPrice)} / unit</li>`).join('')}</ul><p data-wholesale-preview role="status"></p></div>`;

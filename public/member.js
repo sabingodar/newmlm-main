@@ -1,3 +1,13 @@
+function setMemberMenuOpen(open){
+ const sidebar=document.querySelector('#member-sidebar'),toggle=document.querySelector('#member-menu');
+ if(!sidebar||!toggle)return;
+ sidebar.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));
+}
+addEventListener('pointerdown',event=>{
+ const sidebar=document.querySelector('#member-sidebar'),toggle=document.querySelector('#member-menu');
+ if(sidebar?.classList.contains('open')&&!sidebar.contains(event.target)&&!toggle?.contains(event.target))setMemberMenuOpen(false);
+});
+addEventListener('keydown',event=>{if(event.key==='Escape')setMemberMenuOpen(false);});
 const root=document.querySelector('#member-app');
 const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeAssetUrl=url=>{if(typeof url!=='string'||!url.trim())return '';const v=url.trim();return /^\/(?:assets\/[a-f0-9-]{36}|media\/\d+\.img|brand\/[a-z0-9._-]+)$/i.test(v)?v:'';};
@@ -39,10 +49,10 @@ async function start(){
   if(!preview)try{localStorage.setItem('dls-auth-event',crypto.randomUUID());}catch{}
   window.refreshProductSharing?.();
   const s=memberSession;
-  root.innerHTML=`<div class="shell member-shell"><aside id="member-sidebar"><a class="brand" href="/"><img class="brand-image" src="${escapeHtml(s.branding.logoUrl)}" alt="${escapeHtml(s.branding.siteName)}"></a><div class="workspace-tag"><span class="green-dot"></span> Member workspace</div><nav aria-label="Member navigation"><div class="nav-group"><span class="nav-label">MY WORKSPACE</span>${memberMenuMarkup()}</div></nav><div class="sidebar-bottom"><span class="avatar" id="member-sidebar-avatar">${avatarMarkup(s.name,s.photoUrl)}</span><div>${escapeHtml(s.name)}<small>${escapeHtml(s.memberId||'')} · @${escapeHtml(s.username||'Member')}</small></div></div></aside><div class="main-wrap"><header><button class="icon-button" id="member-menu" aria-label="Toggle navigation">☰</button><div class="breadcrumb">Member <span>/</span><b id="member-crumb">Dashboard</b></div><div class="header-right"><a href="/">Visit website ↗</a>${!preview?'<button class="text-button" id="member-logout">Sign out</button>':'<a href="/admin/users/detail/'+s.id+'">Back to administration ↗</a>'}</div></header><main id="member-main">${preview?'<div class="preview-notice">Administrator access · viewing member panel · read-only</div>':''}<div id="member-content"></div></main><footer class="app-footer">${escapeHtml(s.branding.siteName)}<span>${escapeHtml(s.branding.tagline)}</span></footer></div></div>`;
+  root.innerHTML=`<div class="shell member-shell"><aside id="member-sidebar"><a class="brand" href="/"><img class="brand-image" src="${escapeHtml(s.branding.logoUrl)}" alt="${escapeHtml(s.branding.siteName)}"></a><div class="workspace-tag"><span class="green-dot"></span> Member workspace</div><nav aria-label="Member navigation"><div class="nav-group"><span class="nav-label">MY WORKSPACE</span>${memberMenuMarkup()}</div></nav><div class="sidebar-bottom"><span class="avatar" id="member-sidebar-avatar">${avatarMarkup(s.name,s.photoUrl)}</span><div>${escapeHtml(s.name)}<small>${escapeHtml(s.memberId||'')} · @${escapeHtml(s.username||'Member')}</small></div></div></aside><div class="main-wrap"><header><button class="icon-button" id="member-menu" aria-label="Toggle navigation" aria-controls="member-sidebar" aria-expanded="false">☰</button><div class="breadcrumb">Member <span>/</span><b id="member-crumb">Dashboard</b></div><div class="header-right"><a href="/">Visit website ↗</a>${!preview?'<button class="text-button" id="member-logout">Sign out</button>':'<a href="/admin/users/detail/'+s.id+'">Back to administration ↗</a>'}</div></header><main id="member-main">${preview?'<div class="preview-notice">Administrator access · viewing member panel · read-only</div>':''}<div id="member-content"></div></main><footer class="app-footer">${escapeHtml(s.branding.siteName)}<span>${escapeHtml(s.branding.tagline)}</span></footer></div></div>`;
   window.bindWorkspaceMenuSearch(document.querySelector('#member-sidebar'));
   document.querySelectorAll('[data-portal-page]').forEach(button=>button.onclick=()=>showPage(button.dataset.portalPage));
-  document.querySelector('#member-menu').onclick=()=>document.querySelector('#member-sidebar').classList.toggle('open');
+  document.querySelector('#member-menu').onclick=()=>setMemberMenuOpen(!document.querySelector('#member-sidebar').classList.contains('open'));
   if(!preview)document.querySelector('#member-logout').onclick=async()=>{await call('member/logout','POST',{});try{localStorage.setItem('dls-auth-event',crypto.randomUUID());}catch{}login();};
   if(s.mustChangePassword){document.querySelectorAll('[data-portal-page]').forEach(b=>b.disabled=true);document.querySelector('#member-content').innerHTML=passwordForm(true);bindPassword();return;}
   const requested=location.hash.slice(1)||({'/user/binary-tree':'team','/user/left-tree':'earth','/user/right-tree':'sky','/user/registration':'registration','/user/marketplace/discount-panel':'discount','/user/marketplace/wholesale-panel':'wholesale','/user/shop/quick-order':'quick','/user/shop/products':'products'}[location.pathname]||'');const first=root.querySelector('[data-portal-page]')?.dataset.portalPage;
@@ -60,11 +70,11 @@ async function renderMemberWorkspacePage(page){
  if(memberSession.mustChangePassword)return;
  if(!menuEnabled(page)){
   ++navigationVersion;
-  document.querySelector('#member-sidebar').classList.remove('open');
+  setMemberMenuOpen(false);
   document.querySelector('#member-content').innerHTML='<section class="panel empty"><h2>Menu unavailable</h2><p>This menu is not enabled for your account.</p></section>';
   return;
  }
- const version=++navigationVersion;activePage=page;document.title=(window.memberPageTitles[page]||page)+' · '+(memberSession.branding.siteName||'Dynamic Life Success');history.replaceState(null,'',location.pathname+location.search+'#'+page);const content=document.querySelector('#member-content');document.querySelector('#member-sidebar').classList.remove('open');document.querySelector('#member-crumb').textContent=window.memberPageTitles[page]||page;document.querySelectorAll('[data-portal-page]').forEach(b=>b.classList.toggle('selected',b.dataset.portalPage===page));content.innerHTML='<div class="page-heading"><h1>'+escapeHtml(window.memberPageTitles[page]||page)+'</h1></div>';
+ const version=++navigationVersion;activePage=page;document.title=(window.memberPageTitles[page]||page)+' · '+(memberSession.branding.siteName||'Dynamic Life Success');history.replaceState(null,'',location.pathname+location.search+'#'+page);const content=document.querySelector('#member-content');setMemberMenuOpen(false);document.querySelector('#member-crumb').textContent=window.memberPageTitles[page]||page;document.querySelectorAll('[data-portal-page]').forEach(b=>b.classList.toggle('selected',b.dataset.portalPage===page));content.innerHTML='<div class="page-heading"><h1>'+escapeHtml(window.memberPageTitles[page]||page)+'</h1></div>';
  try{
   if(page==='tracking'){content.innerHTML='<div class="page-heading"><h1>Track Order & Delivery</h1></div><section class="panel member-form" id="member-tracker"></section>';window.mountOrderTracker({container:content.querySelector('#member-tracker'),api:call,previewId});return;}
   if(page==='regions'){await window.mountRegionReport({content,api:call,previewId,esc:escapeHtml,money:formatMoney,isCurrent:()=>version===navigationVersion});return;}
